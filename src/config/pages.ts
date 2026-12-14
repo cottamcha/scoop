@@ -23,7 +23,7 @@ export const pages = {
   ],
   '/about': [
     'About us',
-    'Get to know the idea behind our garden service, what matters to us and our mascot Biscuit.',
+    'Meet Biscuit, read our garden comic and find out why Scoop gives dog owners a hand with the daily poo patrol.',
   ],
   '/poo-calculator': [
     'Poo calculator',

@@ -1,0 +1,74 @@
+---
+import {Image} from 'astro:assets';
+import {assets} from '../../config/assets';
+import {about} from '../../content/about';
+import Art from '../Art.astro';
+import Arrow from '../Arrow.astro';
+const {cover}=about;
+---
+<section class="cover yellow">
+<div class="wrap">
+<div class="folio label"><span>About scoop.</span><span>{cover.edition}</span></div>
+<h1>{cover.title[0]} <em>{cover.title[1]}<svg viewBox="0 0 360 30" aria-hidden="true"><path fill="var(--pink)" d="M4 23Q110 -7 347 9Q362 11 350 18Q160 10 13 30Z"/></svg></em></h1>
+<div class="spread">
+<div class="intro"><p class="display">{cover.deck}</p><p>{cover.intro}</p><a class="line" href="#story">Read the story <Arrow angle={90}/></a></div>
+<div class="splash">
+<Image {...assets.portrait} alt="A golden retriever peering over the paper" widths={[320,500,690,880]} sizes="(max-width:700px) 58vw, min(34vw,540px)" format="avif" quality={70} loading="eager" fetchpriority="high"/>
+<svg viewBox="0 0 600 364" class="paper" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" aria-hidden="true">
+<path fill="white" d="M16 35L21 12Q156 -4 298 49Q462 5 571 19L576 42L587 42 550 360H70Z"/>
+<path fill="var(--cream)" d="M4 28Q144 11 298 62Q430 15 595 33L562 350H45Z"/>
+<path fill="none" d="M298 62L305 350M35 112L275 139M326 105L562 74M329 116L561 85M333 234L540 218M334 246L540 230M335 258L491 246" />
+<g transform="translate(28 45) skewY(7)" stroke="none" font-family="Georgia,serif" font-weight="900" font-size="36" letter-spacing="-2"><text y="35" textLength="233" lengthAdjust="spacingAndGlyphs">The Daily Scoop</text></g>
+<g font-family="Archivo Black,sans-serif" font-size="39" letter-spacing="-2" transform="translate(328,124) skewY(-6)" stroke="none"><text y="32">{cover.headline[0].toUpperCase()}</text><text y="74" font-size="29" textLength="188" lengthAdjust="spacingAndGlyphs">{cover.headline[1].toUpperCase()}</text></g>
+<path fill="var(--pink)" d="M49 124L179 141 188 266 67 251Z"/>
+<path fill="none" stroke-width="6" d="M202 146l69 9M203 162l73 9M204 178l66 8M205 194l74 8M206 210l60 7M207 226l70 8M208 242l41 4M212 259l65 7"/>
+<path fill="#ffb138" d="M24 130C-2 133-4 178 9 198C22 222 64 211 56 190Q78 180 59 161C73 143 50 128 24 130ZM573 127C607 124 605 186 586 200Q533 222 542 184Q524 173 541 154Q531 129 573 127Z"/>
+<path fill="none" d="M59 161l-23 -1M56 190l-19 -5M541 154l21 -3M542 184l22 -6"/>
+</svg>
+<Art name="poo" class="news-poo"/>
+<svg class="rays" viewBox="0 0 100 86" stroke="var(--ink)" fill="none" stroke-width="8" stroke-linecap="round" aria-hidden="true"><path d="M5 54l43 18M30 16l31 35M80 5l2 33"/></svg>
+</div>
+<div class="note"><a href="#management">Meet the<br/>management <Arrow angle={45}/></a>
+<svg viewBox="0 0 122 90" aria-hidden="true" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M105 4C98 60 35 53 59 27C83 5 104 80 7 75M20 60L5 75 24 86"/></svg>
+</div>
+</div>
+</div>
+</section>
+<style>
+.cover{overflow:clip;border-bottom:3px solid}
+.folio{padding-block:1.7em .8em;border-bottom:2px solid;display:flex;justify-content:space-between;align-items:center;margin:0}
+.folio span:last-child:before{content:'✳';font:900 1.4em/1 var(--display);margin-right:.45em;vertical-align:middle}
+h1{white-space:nowrap;font-size:min(13.3vw,214px);text-align:center;line-height:1;letter-spacing:-.062em;margin:.085em 0 .2em}
+em{position:relative;color:var(--print-blue);font-style:normal}
+em svg{position:absolute;width:94%;right:0;bottom:0;transform:rotate(-2deg)}
+.spread{display:grid;grid-template-columns:30% 51% 19%;align-items:center}
+.intro{padding:1.2em 0 2.5em;z-index:1}
+.intro .display{font-size:clamp(26px,2.85vw,48px);line-height:1.04;letter-spacing:-.045em;margin:0;text-wrap:pretty}
+.intro p+p{max-width:31ch;margin:1.1em 0 .5em}
+.splash{align-self:end;position:relative;aspect-ratio:1.12;margin:0 3% 0 5%}
+.splash img{width:70%;margin:auto;transform:rotate(-5deg)}
+.paper{position:absolute;left:0;top:46%;width:100%;transform:rotate(-3deg);filter:drop-shadow(5px 5px var(--ink))}
+.splash :global(.news-poo){position:absolute;left:12%;top:74%;width:17%;transform:rotate(8deg)}
+.rays{position:absolute;width:12%;top:7%;left:12%;transform:rotate(-18deg)}
+.note{align-self:center;transform:rotate(9deg);margin:1.5em 0 0 -3%}
+.note a{background:var(--pink);display:inline-block;text-align:left;padding:.65em .95em .65em .78em;border:var(--border);box-shadow:var(--shadow);font:800 clamp(17px,1.8vw,30px)/1.02 var(--display);letter-spacing:-.04em;transition:transform var(--press)}
+.note a:hover{transform:rotate(-6deg)}
+.note a:active{transform:translate(3px,4px);box-shadow:none}
+.note a :global(svg){display:inline-block;width:1em;vertical-align:middle}
+.note>svg{width:53%;margin:6% 0 0 -8%}
+@media(max-width:950px){.intro{font-size:16px}.spread{grid-template-columns:34% 47% 19%}.note a{padding:.6em;font-size:1.9vw}.splash{margin-left:3%}.intro .display{font-size:24px}}
+@media(max-width:700px){
+.folio{font-size:12px;padding-top:1.4em}
+h1{text-align:left;font-size:21.4vw;line-height:.88;margin:.35em 0 .32em}
+em{display:block;width:max-content}
+em svg{bottom:-.24em}
+.spread{display:block;position:relative}
+.intro{padding:1em 0 0}
+.intro p+p{max-width:38ch;margin:.78em 0 .15em}
+.intro .display{font-size:clamp(23px,5.3vw,32px);max-width:22ch}
+.splash{width:82%;margin:.4em auto 0}
+.note{position:absolute;top:-17vw;right:1%;margin:0}
+.note a{font-size:clamp(14px,3.8vw,23px)}
+.note>svg{display:none}
+}
+</style>

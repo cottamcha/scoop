@@ -2,23 +2,19 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Art from '../components/Art.astro';
-import Garden from '../components/Garden.astro';
+import Management from '../components/about/Management.astro';
+import Comic from '../components/about/Comic.astro';
+import Cover from '../components/about/Cover.astro';
 import { assets } from '../config/assets';
 import { about } from '../content/about';
-import { business } from '../config/business';
+
 ---
 
 <Base>
-  <section class="wrap split pad">
-    <div>
-      <span class="label">About {business.name}</span><h1>Mind your step.</h1><p class="lead">
-        {about.story}
-      </p>
-    </div><Garden />
-  </section>
+<Cover/><Comic/>
   <section class="blue">
     <div class="wrap pad split align">
-      <h2>Why we scoop.</h2><p class="lead">{about.why}</p>
+      <h2>Why we scoop.</h2><p class="lead">{about.thoughts[0]}</p>
       {
         about.founders && (
           <>
@@ -46,15 +42,7 @@ import { business } from '../config/business';
       ))
     }
   </section>
-  <section class="pink band">
-    <div class="wrap pad split">
-      <Art name="happy" class="cut" play /><div>
-        <h2>Good boy. Bad habits.</h2><p class="lead">{about.mascot}</p><span class="label"
-          >Give his ears a tap</span
-        >
-      </div>
-    </div>
-  </section>
+<Management/>
 </Base>
 <style>
   .value {

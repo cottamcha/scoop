@@ -37,7 +37,6 @@ export const closings: Partial<Record<Route, Closing>> = {
     carry: true,
   },
   '/areas': { title: 'Tell us about your patch.', art: 'gate' },
-  '/about': { title: 'More time for fetch.', art: 'ball' },
   '/services': {
     title: 'Need a hand choosing?',
     art: 'puzzled',

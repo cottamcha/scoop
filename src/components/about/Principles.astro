@@ -1,0 +1,89 @@
+---
+import {about} from '../../content/about';
+import Art from '../Art.astro';
+---
+<section class="wrap philosophy">
+<h2>{about.philosophy[0]} <span>{about.philosophy[1]}</span></h2>
+<div class="balance">
+<ul>{about.joys.map(joy=><li>{joy}</li>)}</ul>
+<span class="job"><Art name="poo"/>Picking up poo</span>
+</div>
+</section>
+<section class="blue print">
+<div class="wrap">
+<h2>{about.manifesto}</h2>
+<ol>
+{about.values.map(([title,text],i)=>
+<li>
+<span class="num" aria-hidden="true">0{i+1}</span>
+<div><h3>{title}</h3><p>{text}</p></div>
+{i===1&&<Art name="flower" class="cut"/>}
+{i===2&&<svg aria-hidden="true" viewBox="0 0 320 24"><path d="M3 17Q110 -4 309 10M106 15Q209 8 277 20" fill="none" stroke="var(--pink)" stroke-width="6" stroke-linecap="round"/></svg>}
+</li>)}
+</ol>
+</div>
+</section>
+<style>
+.philosophy{padding-bottom:clamp(60px,6vw,110px)}
+.philosophy h2{font-size:min(5.9vw,95px);letter-spacing:-.052em}
+.philosophy h2 span{color:var(--print-blue)}
+.balance,.balance ul,.job{display:flex;align-items:center}
+.balance{gap:3%;margin-top:1.7em}
+.balance ul{margin:0;padding:0;list-style:none;flex:auto;justify-content:space-between;gap:8px}
+.balance li{padding:.3em .62em .37em;background:var(--yellow);font:800 clamp(20px,2.38vw,38px)/1 var(--display);letter-spacing:-.04em;transform:rotate(-4deg)}
+.balance li:nth-child(2){background:var(--pink);transform:rotate(3deg)}
+.balance li:nth-child(3){background:var(--lime);transform:rotate(-1deg)}
+.balance li:nth-child(4){background:var(--orange);transform:rotate(5deg)}
+.job{gap:.4em;position:relative;transform:rotate(-7deg);font-weight:750;font-size:clamp(15px,1.2vw,19px);white-space:nowrap}
+.job:after{content:'';position:absolute;top:46%;width:108%;left:-4%;height:3px;background:var(--ink);transform:rotate(-6deg)}
+.job :global(.art){width:2.3em}
+.print{position:relative;background:transparent;color:var(--cream);isolation:isolate;overflow:clip;padding-block:clamp(72px,8vw,140px) clamp(86px,9vw,150px);margin-bottom:-4vw}
+.print:before{content:'';position:absolute;inset:2vw -5vw 0;background:var(--blue);transform:rotate(-2deg);z-index:-1;border-block:3px solid var(--ink)}
+.print .wrap{display:grid;grid-template-columns:30% 1fr;gap:6%}
+.print h2{font-size:clamp(50px,6.45vw,103px);letter-spacing:-.06em;line-height:.94;text-wrap:pretty;align-self:start}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:clamp(25px,2.2vw,34px)}
+ol li{position:relative;display:flex;align-items:baseline;gap:1em}
+h3{letter-spacing:-.045em;font-size:clamp(29px,3.06vw,49px)}
+p{margin:.33em 0 0;line-height:1.34}
+.num{font:800 clamp(32px,3.55vw,58px)/.86 var(--display);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.6px var(--cream)}
+ol li:first-child h3{display:inline-block;background:var(--yellow);color:var(--ink);transform:rotate(-2deg);padding:.04em .24em .12em;margin-left:-.14em;margin-bottom:.14em}
+ol li:nth-child(2){margin-left:4%}
+ol li:nth-child(2) h3{color:var(--lime);max-width:13ch}
+ol li:nth-child(2) :global(.art){width:15%;align-self:center;transform:rotate(14deg)}
+ol li:nth-child(3) h3{margin-bottom:.55em}
+ol li svg{position:absolute;left:11%;top:52%;width:48%;transform:rotate(-2deg)}
+ol li:nth-child(4){margin-left:12%}
+ol li:nth-child(4) h3{color:var(--ink);background:var(--pink);display:inline-block;padding:.08em .3em;transform:rotate(2deg);margin:0 0 .15em -.2em}
+ol li:last-child h3{color:var(--yellow)}
+ol li:last-child .num{color:var(--cream);-webkit-text-stroke:0}
+@media(min-width:901px){
+.print h2:after{content:'';display:block;width:1.55em;height:.86em;margin:.45em 0 0 36%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 80'%3E%3Cpath d='M5 6Q13 68 68 48C86 42 69 16 58 30Q35 62 130 60M107 42L132 60L108 76' fill='none' stroke='%23ffd83d' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+}
+@media(max-width:900px){
+.balance ul{display:grid;grid-template-columns:auto auto;gap:6px 0}
+.balance li{font-size:clamp(17px,3.15vw,27px);width:fit-content}
+.balance{justify-content:center}
+.print .wrap{display:block;max-width:670px}
+.print h2{font-size:clamp(41px,8vw,66px);margin-bottom:.85em}
+.print{padding:64px 0 88px}
+ol li:nth-child(2),ol li:nth-child(4){margin-left:0}
+ol li:nth-child(2) :global(.art){width:14%}
+ol li svg{display:none}
+ol li:nth-child(3) h3{margin-bottom:.15em;text-decoration:underline var(--pink) .12em;text-underline-offset:.09em}
+.philosophy h2{font-size:clamp(33px,6.9vw,57px)}
+.philosophy h2 span{display:block}
+}
+@media(max-width:560px){
+.balance{display:block}
+.balance ul{grid-template-columns:1fr 1fr;gap:10px 5px}
+.balance li{font-size:clamp(16px,4.9vw,25px);padding:.4em .47em}
+.job{width:fit-content;margin:1.1em auto 0;transform:rotate(-3deg)}
+ol li{gap:.72em}
+ol li:nth-child(2) :global(.art){display:none}
+h3{font-size:clamp(25px,6.8vw,34px);text-wrap:pretty}
+ol li:nth-child(2) h3{max-width:none}
+.num{font-size:26px;min-width:1.15em;-webkit-text-stroke:1px var(--cream)}
+p{font-size:16px}
+.print h2{font-size:clamp(39px,10.8vw,58px)}
+}
+</style>

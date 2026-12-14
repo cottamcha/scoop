@@ -222,6 +222,7 @@ const pieces: Record<string, string> = {
   patrol: place(dog('happy'), 0, 3, 0.86, -8) + place(scoop, 52, 51, 0.58),
   duo: place(poo, 0, 36, 0.64, -8) + place(poo, 42, 4, 0.65, 9) + place(star, 80, 80, 0.25),
 };
+export const illustration = {path,disk,place,poo,ball,star,bone,bag,bin,scoop,paw,run,grip,fur,ink,cream,pink,lime,blue,orange,yellow,white};
 export function sticker(name: string) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true" stroke="${ink}" fill="${ink}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${pieces[name] || dog(name)}</svg>`;
 }

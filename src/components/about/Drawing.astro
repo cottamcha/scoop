@@ -1,0 +1,7 @@
+---
+import {drawings} from '../../assets/about';
+interface Props{name:keyof typeof drawings}
+const {name}=Astro.props;
+---
+<svg width="120" height="120" viewBox={name==='before'||name==='after'?'0 0 340 160':'0 0 120 120'} stroke="var(--ink)" fill="var(--ink)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" aria-hidden="true" set:html={drawings[name]}/>
+<style>svg{width:100%;height:auto;aspect-ratio:1}svg[viewBox="0 0 340 160"]{aspect-ratio:340/160}</style>

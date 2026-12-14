@@ -1,0 +1,114 @@
+---
+import {about} from '../../content/about';
+import Art from '../Art.astro';
+import Drawing from './Drawing.astro';
+const {frames,scenes}=about;
+---
+<section id="story" class="wrap pad">
+<h2>{about.story}</h2>
+<ol>
+{frames.map(({title,text,art},i)=><li class={art}>
+<div class="frame">
+<span class="number" aria-hidden="true">0{i+1}</span>
+{art==='run'? <><Art name="run"/><span class="talk">You’re back!</span></>:art==='garden'?
+<div id="flip" role="img" aria-label={scenes[1].description}>
+{(['before','after'] as const).map((name,j)=><div hidden={j===0} data-description={scenes[j].description}><Drawing name={name}/></div>)}
+</div>:
+<><Drawing name={art}/>{art==='step'&&<span class="gasp">Eek!</span>}{art==='squat'&&<span class="talk">Ahhh.</span>}</>}
+</div>
+<div class="caption"><h3>{title}.</h3><p>{text}</p>
+{art==='garden'&&<div hidden id="compare" role="group" aria-label="Compare the same garden">
+{scenes.map(({label},j)=><button type="button" aria-controls="flip" aria-pressed={j===1}>{label}</button>)}
+</div>}</div>
+</li>)}
+</ol>
+</section>
+<script>
+const controls=document.querySelector<HTMLElement>('#compare')!;
+const scene=document.querySelector<HTMLElement>('#flip')!;
+const pictures=Array.from(scene.querySelectorAll<HTMLElement>('[data-description]'));
+const buttons=Array.from(controls.querySelectorAll('button'));
+buttons.forEach((button,i)=>button.onclick=()=>{
+ buttons.forEach((b,index)=>b.setAttribute('aria-pressed',String(i===index)));
+ pictures.forEach((el,index)=>el.hidden=i!==index);
+ scene.setAttribute('aria-label',pictures[i].dataset.description!);
+});
+controls.hidden=false;
+</script>
+<style>
+section{padding-block:clamp(50px,5.2vw,86px)}
+h2{font-size:min(6.15vw,99px);text-align:center;letter-spacing:-.052em;margin-bottom:.63em}
+ol{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,1.5vw,25px);padding:0;margin:0;list-style:none}
+li{display:flex;flex-direction:column;border:3px solid;position:relative;background:white}
+.run{grid-column:span 5;transform:rotate(-1deg)}
+.squat{grid-column:span 3;transform:rotate(1.7deg)}
+.step{grid-column:span 4}
+.collect{grid-column:span 5}
+.garden{grid-column:span 7;transform:rotate(-.7deg);box-shadow:var(--shadow);width:auto;margin:0}
+.frame{position:relative;display:grid;place-items:center;height:min(17vw,270px);overflow:hidden;border-bottom:var(--border);background:var(--lime)}
+.number{position:absolute;top:0;left:0;font:800 clamp(13px,1.05vw,17px)/1 var(--mono);padding:.55em .8em;background:var(--ink);color:white;z-index:1}
+.frame>:global(svg),.frame :global(.art){width:min(16vw,250px);position:relative}
+.run .frame{background:#97dbff}
+.run .frame:before,.squat .frame:before{content:'';position:absolute;inset:63% -20% -55%;background:var(--green);border-radius:50%;border-top:var(--border)}
+.run :global(.art){width:min(16.5vw,260px);margin-right:23%;transform:rotate(-9deg)}
+.talk{position:absolute;top:10%;right:4%;background:white;font:800 clamp(15px,1.55vw,25px)/1 var(--display);border:var(--border);border-radius:50%;padding:.8em;transform:rotate(8deg)}
+.talk:after{content:'';position:absolute;bottom:-.38em;left:23%;width:.6em;height:.6em;background:white;border:solid;border-width:0 0 2.5px 2.5px;transform:skew(-36deg) rotate(-20deg)}
+.squat .frame{background:var(--pink)}
+.squat .talk{top:12%;left:7%;right:auto;transform:rotate(-10deg);font-size:clamp(14px,1.25vw,22px)}
+.squat .talk:after{left:70%;transform:skew(44deg) rotate(-15deg)}
+.squat .frame>:global(svg){margin-top:12%}
+.step .frame{background:var(--orange)}
+.step .frame>:global(svg){width:min(16vw,256px);margin-right:17%}
+.gasp{position:absolute;right:5%;top:30%;font:italic 400 min(3.7vw,58px)/1 'Archivo Black';letter-spacing:-.07em;transform:rotate(13deg);color:var(--cream);-webkit-text-stroke:.03em var(--ink);text-shadow:2px 3px var(--ink)}
+.collect .frame{background:var(--yellow);flex:1}
+.collect .frame>:global(svg){width:min(21vw,330px)}
+.garden .frame{height:auto;background:var(--green)}
+#flip,#flip>div{width:100%}
+.caption{padding:clamp(16px,1.45vw,24px);font-size:clamp(16px,1.2vw,20px);line-height:1.36}
+h3{font-size:clamp(24px,2.15vw,35px);text-wrap:pretty}
+p{margin:.45em 0 0}
+#compare{display:flex;gap:8px;margin-top:1em}
+button{background:white;min-height:44px;padding:.55em 1em;border:2px solid;border-radius:8px;font-weight:800;box-shadow:2px 3px var(--ink);transition:transform var(--press)}
+button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--ink);box-shadow:none;transform:translate(2px,3px)}
+button:hover:not([aria-pressed=true]){background:var(--lime)}
+@media(prefers-reduced-motion:no-preference){
+.frame>:global(svg),.run :global(.art),.talk{transition:scale .22s ease-out,translate .22s ease-out}
+li:hover .frame>:global(svg){scale:1.05}
+.run:hover :global(.art){translate:7% -4%}
+li:hover .talk{scale:1.1}
+#flip div:not([hidden]) :global(svg>g:last-child){animation:trot .27s ease-out}
+@keyframes trot{from{translate:-8px 0}}
+}
+@media(max-width:900px){
+.run{grid-column:span 4}.squat{grid-column:span 4}
+.talk{top:7%;right:2%;font-size:13px}
+.run :global(.art){margin-top:10%}
+.squat .talk{left:10%;top:18%}
+.collect .frame>:global(svg){width:80%}
+}
+@media(max-width:700px){
+h2{text-align:left;font-size:clamp(41px,10.9vw,65px);margin-bottom:.7em}
+ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 9px}
+li{border-width:2px}
+.run,.squat{grid-column:span 1}
+.frame{height:38vw}
+.run :global(.art),.squat .frame>:global(svg){width:75%;margin:16% 0 0}
+.talk,.squat .talk{font-size:clamp(12px,3.3vw,17px);padding:.45em .68em;top:5%;right:4%;left:auto;border-width:2px}
+.talk:after{height:.43em;width:.43em;bottom:-.28em}
+.number{font-size:12px;padding:.42em .55em}
+.caption{font-size:16px;padding:14px 12px}
+h3{font-size:clamp(21px,5.5vw,30px)}
+.step,.collect,.garden{grid-column:span 2}
+.step,.collect{display:grid;grid-template-columns:39% 1fr;align-items:stretch}
+.step .frame,.collect .frame{height:auto;border-bottom:0;border-right:2px solid;display:flex}
+.step .frame>:global(svg),.collect .frame>:global(svg){width:100%;margin:0}
+.step .frame{align-items:start;padding-bottom:1.8em}
+.collect .frame{align-items:center}.collect .caption{padding-right:.44em}
+.gasp{font-size:5.5vw;right:8%;top:auto;bottom:7%}
+.collect{grid-template-columns:60% 40%}
+.collect .frame{order:2;border-right:none;border-left:2px solid}
+.garden .caption{padding:17px}
+#compare button{padding:.45em .25em;flex:1;font-size:15px}
+}
+@media(max-width:370px){.caption{padding:12px 9px}.run .talk{right:1%;font-size:11px}.garden .caption{padding:12px}}
+</style>
