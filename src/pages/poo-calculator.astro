@@ -1,0 +1,480 @@
+---
+import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
+import Arrow from '../components/Arrow.astro';
+import Count from '../components/Count.astro';
+import Options from '../components/Options.astro';
+import { assumptions as a, quiz, sizes, periods, awards } from '../config/calculator';
+import { business } from '../config/business';
+import { frequencies } from '../config/services';
+const options = (list: readonly (readonly [number, string])[]) =>
+  list.map(([v, name]) => ({ id: String(v), name }));
+---
+
+<Base>
+  <section class="pink band" id="assessment">
+    <div class="wrap pad split">
+      <div class="cover">
+        <h1><span class="marker">{quiz.title[0]}</span><br />{quiz.title[1]}<br />{quiz.title[2]}</h1>
+        <p class="lead">
+          How much does your little angel leave behind? Five questions, one garden report and a trading
+          card for the fridge.
+        </p>
+        <div class="cast">
+          {
+            quiz.art.map((art, i) => (
+              <div hidden={i !== 0}>
+                <Art name={art} class="cut" play={i < 3} />
+              </div>
+            ))
+          }
+        </div>
+      </div>
+      <form id="calculator" method="dialog" novalidate>
+        <noscript>This calculator needs JavaScript. The answers stay in your browser.</noscript>
+        <div class="progress">
+          <span class="label" id="step">Question 1 of 5</span><progress
+            max="5"
+            value="1"
+            aria-labelledby="step"></progress>
+        </div>
+        {
+          quiz.steps.map((heading, i) => (
+            <div class="stage" hidden={i !== 0}>
+              <h2 tabindex="-1">{heading}</h2>
+              {i === 0 && (
+                <>
+                  <Count />
+                  <label>
+                    Dog or pack name (optional)
+                    <input name="pet" maxlength="40" placeholder="Biscuit" autocomplete="off" />
+                  </label>
+                </>
+              )}
+              {i === 1 && (
+                <>
+                  <fieldset class="sizes">
+                    <legend>Choose an average size</legend>
+                    {sizes.map((size, j) => (
+                      <label>
+                        <input type="radio" name="size" value={size} checked={j === 1} />
+                        <Art name="happy" />
+                        {size}
+                      </label>
+                    ))}
+                  </fieldset>
+                  <label>
+                    Weight per poo in grams (optional)
+                    <input
+                      name="grams"
+                      type="number"
+                      inputmode="numeric"
+                      min="1"
+                      max="10000"
+                      placeholder={String(a.grams.medium)}
+                    />
+                  </label>
+                  <small>
+                    We use a rough example for each size. Enter your own estimate if you prefer.
+                  </small>
+                </>
+              )}
+              {i === 2 && (
+                <>
+                  <Count name="trips" label="Poos per dog per day, anywhere" value={a.trips} max={50} />
+                  <Options
+                    name="share"
+                    title="How many of those are in the garden?"
+                    items={options(quiz.shares)}
+                    value={String(a.share)}
+                  />
+                </>
+              )}
+              {i === 3 && (
+                <>
+                  <Options name="interval" title="Usually" items={options(quiz.intervals)} value="7" />
+                  <label>
+                    Seconds spent per poo (optional)
+                    <input
+                      name="seconds"
+                      type="number"
+                      inputmode="numeric"
+                      min="1"
+                      max="86400"
+                      placeholder={String(a.seconds)}
+                    />
+                  </label>
+                </>
+              )}
+              {i === 4 && (
+                <>
+                  <label>
+                    Days of poo still in the garden
+                    <input
+                      name="backlog"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      max="3650"
+                      placeholder="Not sure"
+                    />
+                  </label>
+                  <p>
+                    Enter 0 for a clear lawn or leave blank if you’re unsure. Count only the days still
+                    to clear, even if you’ve missed a few rounds.
+                  </p>
+                </>
+              )}
+            </div>
+          ))
+        }
+        <div class="actions">
+          <button type="button" id="prev" hidden class="line">Back</button><button
+            class="btn blue"
+            type="submit"><span id="advance">Next</span><Arrow /></button>
+        </div>
+      </form>
+    </div>
+  </section>
+  <div id="report" class="reveal" hidden>
+    <section class="lime band">
+      <div class="wrap pad">
+        <div class="report-top">
+          <span class="marker">Garden report</span><button class="line" id="revise"
+            >Edit answers</button>
+        </div>
+        <h2 id="busy" tabindex="-1"></h2>
+        <div class="split">
+          <div class="stats">
+            <div class="tabs" role="group" aria-label="Report period">
+              {
+                Object.entries(periods).map(([id, name]) => (
+                  <button data-period={id} aria-pressed={id === 'year'}>
+                    {name}
+                  </button>
+                ))
+              }
+            </div>
+            <div class="mass" aria-hidden="true"><span id="kg"></span> <b>kg</b></div>
+            <p role="status" id="description"></p>
+            <dl>
+              <dt>Garden poos</dt><dd id="deposits"></dd><dt>Time scooping</dt><dd id="minutes"></dd>
+            </dl>
+            <p id="comparison"></p>
+          </div>
+          <div class="analysis">
+            <h3>Between cleans</h3><p id="cycle"></p>
+            <h3>Already on the lawn</h3><p id="existing"></p>
+            <h3>A starting point</h3><p id="suggestion"></p>
+          </div>
+        </div>
+        <a class="btn blue" href="#award">Collect your card <Arrow angle={90} /></a>
+      </div>
+    </section>
+    <section id="award" class="wrap pad split">
+      <div>
+        <span class="label">Annual honours</span><h2>One for the fridge.</h2><p>
+          Made on your device. Your dog’s details stay here unless you share the card.
+        </p>
+        <div class="actions">
+          <a class="btn blue" id="download" download="scoop-trading-card.png" hidden
+            >Download PNG <Arrow angle={90} /></a
+          ><button class="line" id="share" hidden>Share award <Arrow angle={-40} /></button>
+        </div>
+        <p role="status" id="notice"></p>
+      </div>
+      <canvas
+        width="1000"
+        height="1320"
+        data-brand={business.name}
+        role="img"
+        aria-label="Personalised trading card"></canvas>
+    </section>
+  </div>
+  <section class="wrap maths">
+    <details>
+      <summary>How we do the sums</summary>
+      <p>
+        These are playful estimates. Our example is {a.trips} poos per dog per day. Small, medium and large
+        dogs start at {Object.values(a.grams).join(', ')} grams respectively. You can change this and the
+        {a.seconds} seconds we allow per poo.
+      </p>
+      <p>
+        We multiply dogs by daily poos, then by the fraction in the garden. All, most, half, some and
+        none mean {quiz.shares.map(([n]) => n * 100 + '%').join(', ')}. A week is {a.week} days and an average
+        month is {a.days} days divided by {a.months}.
+      </p>
+      <p>
+        We multiply the garden count by grams per poo for weight and seconds per poo for time. The range
+        shows what happens if weights vary from {a.lighter * 100}% to {a.heavier * 100}% of your
+        estimate. Figures are rounded.
+      </p>
+      <p>
+        Cleaning frequency sets the usual gap between cleans. We calculate the current build-up
+        separately from the days still to clear, using the same garden habits. Neither figure gets added
+        to the yearly total.
+      </p>
+      <p>
+        We suggest weekly visits from {a.busyWeekly} garden poos a week, fortnightly for lighter use and an
+        initial assessment from {a.resetDays} days of build-up. These are suggestions only. They don’t set
+        your quote.
+      </p>
+      <p>
+        Card titles use estimated annual garden weight. {
+          awards.map((x) => x.title.join(' ') + ' from ' + x.min + ' kg').join(' · ')
+        }.
+      </p>
+    </details>
+  </section>
+  <section class="blue closing">
+    <div class="wrap">
+      <h2>Fancy retiring from poo patrol?</h2><a
+        class="btn"
+        data-services={frequencies.map((f) => f.id).join(',')}
+        href="/get-a-quote?dogs=1"
+        id="carry">Get my free quote <Arrow /></a>
+    </div>
+  </section>
+</Base>
+<script>
+  import '../scripts/calculator';
+</script>
+<style>
+  #assessment .split {
+    grid-template-columns: 42% minmax(0, 1fr);
+    padding-block: clamp(44px, 5vw, 86px);
+  }
+  h1 {
+    font-size: min(7.7vw, 123px);
+    line-height: 0.83;
+    letter-spacing: -0.067em;
+  }
+  .marker {
+    vertical-align: middle;
+    line-height: 1.1;
+  }
+  .cover p {
+    max-width: 32ch;
+    margin-top: 1.6em;
+  }
+  .cast {
+    width: 47%;
+    margin-left: 11%;
+    transform: rotate(-12deg);
+  }
+  form {
+    padding: clamp(22px, 3vw, 56px);
+    background: var(--cream);
+    border: var(--border);
+    box-shadow: 7px 7px var(--ink);
+    position: relative;
+  }
+  .progress,
+  .actions,
+  .report-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .progress .label {
+    margin: 0;
+  }
+  progress {
+    width: 44%;
+    accent-color: var(--blue);
+  }
+  .stage {
+    display: grid;
+    gap: 1.2em;
+    margin-block: 2em;
+  }
+  .stage h2 {
+    font-size: clamp(35px, 3.7vw, 64px);
+  }
+  .stage p {
+    margin: 0;
+  }
+  #calculator .btn {
+    margin-left: auto;
+  }
+  .sizes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .sizes label {
+    margin-top: 0.5em;
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-items: end;
+    background: white;
+    border: 2px solid;
+    padding: 10px 2px;
+    cursor: pointer;
+    text-transform: capitalize;
+    border-radius: 8px;
+  }
+  .sizes input {
+    accent-color: var(--ink);
+    width: 18px;
+    height: 18px;
+  }
+  .sizes :global(.art) {
+    width: 55%;
+  }
+  .sizes label:nth-of-type(2) :global(.art) {
+    width: 72%;
+  }
+  .sizes label:last-child :global(.art) {
+    width: 90%;
+  }
+  .sizes label:has(:checked) {
+    background: var(--yellow);
+    box-shadow: 2px 3px;
+  }
+  .sizes label:has(:checked) :global(svg) {
+    transform: rotate(8deg);
+  }
+  #busy {
+    margin: 0.4em 0 0.7em;
+    overflow-wrap: anywhere;
+  }
+  #report .split {
+    align-items: start;
+    margin-bottom: 2em;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tabs button {
+    min-height: 46px;
+    padding: 0.45em 0.82em;
+    font-weight: 800;
+    border: 2px solid;
+    border-radius: 8px;
+  }
+  .tabs [aria-pressed='true'] {
+    background: var(--ink);
+    color: white;
+    border-color: var(--ink);
+  }
+  .mass {
+    font: 800 min(9vw, 145px)/1.15 var(--display);
+    letter-spacing: -0.065em;
+    font-variant-numeric: tabular-nums;
+    margin-top: 0.15em;
+    overflow-wrap: anywhere;
+  }
+  .mass b {
+    font-size: 0.45em;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    border-block: 2px dashed;
+    padding: 1em 0;
+  }
+  dd {
+    font-weight: bold;
+    margin: 0;
+    text-align: right;
+  }
+  .analysis {
+    border-left: var(--border);
+    padding-left: 8%;
+  }
+  .analysis p {
+    margin: 0.5em 0 1.25em;
+  }
+  canvas {
+    width: min(96%, 465px);
+    height: auto;
+    transform: rotate(3deg);
+    box-shadow: 6px 7px;
+    justify-self: center;
+  }
+  #award {
+    align-items: center !important;
+  }
+  .maths {
+    padding: 2em 0;
+  }
+  .maths p {
+    max-width: 70ch;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #report:not([hidden]) canvas {
+      animation: deal 0.29s ease-out;
+    }
+    @keyframes deal {
+      from {
+        transform: rotate(-5deg) scale(0.9);
+      }
+    }
+  }
+  @media (max-width: 760px) {
+    #assessment .split {
+      display: block;
+      padding-block: 18px 45px;
+    }
+    .cover {
+      position: relative;
+    }
+    .cast {
+      position: absolute;
+      right: 2%;
+      top: 5%;
+      width: 24%;
+      margin: 0;
+    }
+    h1 {
+      font-size: 14vw;
+    }
+    .cover p {
+      margin: 1em 0 1.3em;
+      font-size: 17px;
+    }
+    form {
+      padding: 22px 16px;
+    }
+    progress {
+      width: 34%;
+    }
+    .stage {
+      margin-block: 1.45em;
+    }
+    .stage h2 {
+      font-size: clamp(31px, 8vw, 44px);
+    }
+    .sizes label {
+      font-size: 15px;
+    }
+    .mass {
+      font-size: 17vw;
+    }
+    .tabs button {
+      flex: 1;
+      padding: 0.4em;
+    }
+    .analysis {
+      padding: 1.8em 0 0;
+      border-left: 0;
+      border-top: var(--border);
+    }
+    #report .split {
+      gap: 1em;
+    }
+    #award {
+      gap: 40px;
+    }
+    canvas {
+      width: 90%;
+    }
+  }
+</style>

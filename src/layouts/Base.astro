@@ -1,0 +1,170 @@
+---
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource-variable/dm-sans';
+import '@fontsource/archivo-black/latin-400.css';
+import '../styles/global.css';
+import { business as b } from '../config/business';
+import { pages, mainNav, moreNav, enabled, type Route } from '../config/pages';
+import { legal } from '../content/legal';
+import Arrow from '../components/Arrow.astro';
+import Art from '../components/Art.astro';
+import display from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2?url';
+import { home } from '../content/home';
+import { published, type Article } from '../content/articles';
+interface Props {
+  article?: Article;
+}
+const { article } = Astro.props;
+const path = (Astro.url.pathname.replace(/\/$/, '') || '/') as Route;
+const [title, description] = article
+  ? [article.title, article.description]
+  : pages[path] || pages['/404'];
+const canonical = b.site ? new URL(path, b.site).href : undefined;
+const hidden =
+  !enabled(path) ||
+  path === '/404' ||
+  (!pages[path] && !article) ||
+  (path === '/terms' && legal.terms.draft) ||
+  (path === '/privacy' && legal.privacy.draft);
+const name = b.name.replace(/\.$/, '');
+const fullTitle = title + ' | ' + b.name;
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" /><meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="preload" as="font" href={display} crossorigin="anonymous" type="font/woff2" />
+    <title>{fullTitle}</title><meta name="description" content={description} /><meta
+      name="theme-color"
+      content="#fff3da"
+    />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {(hidden || !b.site) && <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={fullTitle} /><meta
+      property="og:description"
+      content={description}
+    /><meta property="og:type" content="website" /><meta property="og:locale" content="en_GB" />
+    {canonical && <meta property="og:url" content={canonical} />}<meta
+      property="og:image"
+      content={b.site ? new URL('/share.jpg', b.site).href : '/share.jpg'}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: b.name,
+        description: b.description,
+        url: b.site || undefined,
+        email: b.email || undefined,
+        telephone: b.telephone || undefined,
+      }).replace(/</g, '\\u003c')}
+    />
+  </head><body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap header">
+        <a class="logo" aria-label={b.name + ' home'} href="/">{name}<i>.</i></a>
+        <nav aria-label="Main" id="menu">
+          {
+            mainNav.map((p) => (
+              <a href={p} aria-current={path === p ? 'page' : undefined}>
+                {pages[p][0]}
+              </a>
+            ))
+          }
+          <div class="more">
+            <button aria-expanded="false" aria-controls="extra" id="toggle"
+              >More <svg width="15" height="10" viewBox="0 0 15 10" aria-hidden="true"
+                ><path fill="none" stroke="currentColor" stroke-width="2.3" d="M1 2l6.5 6 6.5-6"
+                ></path></svg
+              ></button
+            >
+            <div id="extra">
+              {
+                moreNav.map((p) => (
+                  <a href={p} aria-current={path === p ? 'page' : undefined}>
+                    {pages[p][0]}
+                  </a>
+                ))
+              }
+            </div>
+          </div><Art name="happy" class="mobile-pup" play />
+        </nav>
+        <a class="btn blue" href="/get-a-quote">Get a quote <Arrow angle={-40} /></a>
+        <button id="burger" aria-expanded="false" aria-controls="menu" aria-label="Open menu"
+          ><span></span><span></span></button
+        >
+      </div>
+    </header>
+    <main id="main">
+      {
+        enabled(path) ? (
+          <slot />
+        ) : (
+          <section class="wrap pad">
+            <>
+              <h1>Off for a walk.</h1>
+              <a class="btn" href="/">
+                Back home <Arrow />
+              </a>
+            </>
+          </section>
+        )
+      }
+      {
+        ![
+          '/get-a-quote',
+          '/404',
+          '/privacy',
+          '/terms',
+          '/poo-calculator',
+          '/pricing',
+          '/contact',
+        ].includes(path) && (
+          <section class="closing blue">
+            <div class="wrap">
+              <>
+                <Art name={path === '/about' || path === '/services' ? 'ball' : 'satisfied'} play />
+                <h2>{home.final}</h2>
+                <a class="btn" href="/get-a-quote">
+                  Get a quote <Arrow angle={-40} />
+                </a>
+              </>
+            </div>
+          </section>
+        )
+      }
+    </main>
+    <footer class="ink">
+      <div class="wrap">
+        <div class="footnav">
+          <p>{b.description}</p><div>
+            {[...mainNav, '/get-a-quote' as Route].map((p) => <a href={p}>{pages[p][0]}</a>)}
+          </div>
+          <div>
+            {moreNav.map((p) => <a href={p}>{pages[p][0]}</a>)}{
+              published.map((a) => <a href={`/${a.section}/${a.slug}`}>{a.title}</a>)
+            }{b.social.map((link) => <a href={link.url}>{link.label}</a>)}
+          </div>
+        </div>
+        <a class="logo big" href="/" aria-label={b.name + ' home'}>{name}<i>.</i></a>
+        <div class="legal">
+          <small>© {new Date().getFullYear()} {b.name}</small><a href="/privacy">Privacy</a><a
+            href="/terms">Terms</a
+          >
+        </div>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

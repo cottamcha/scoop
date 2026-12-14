@@ -1,0 +1,22 @@
+---
+import { sticker } from '../assets/stickers';
+interface Props {
+  name: string;
+  class?: string;
+  play?: boolean;
+}
+const { name, play = false, class: cls = '' } = Astro.props;
+const Tag = play ? 'button' : 'span';
+---
+
+<Tag
+  class:list={['art', cls]}
+  {...play
+    ? {
+        type: 'button' as const,
+        'aria-label': name === 'ball' ? 'Bounce the tennis ball' : 'Wiggle Biscuit’s ears',
+        'data-play': name,
+      }
+    : { 'aria-hidden': 'true' }}
+  set:html={sticker(name)}
+/>

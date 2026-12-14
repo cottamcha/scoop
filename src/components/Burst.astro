@@ -1,0 +1,67 @@
+---
+interface Props {
+  words: string;
+}
+---
+
+<span class="burst" aria-hidden="true"><span>{Astro.props.words}</span></span>
+<style>
+  .burst {
+    display: grid;
+    place-items: center;
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 1;
+    color: var(--ink);
+    transform: rotate(12deg);
+    filter: drop-shadow(3px 4px var(--ink));
+    font: 400 clamp(14px, 1.6vw, 27px)/0.96 'Archivo Black';
+    letter-spacing: -0.055em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .burst:before,
+  .burst:after {
+    content: '';
+    z-index: -1;
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    clip-path: polygon(
+      50% 0,
+      59% 12%,
+      73% 4%,
+      76% 20%,
+      93% 17%,
+      89% 34%,
+      100% 41%,
+      91% 52%,
+      100% 66%,
+      84% 70%,
+      86% 86%,
+      70% 84%,
+      65% 100%,
+      52% 90%,
+      39% 100%,
+      33% 85%,
+      15% 91%,
+      17% 74%,
+      1% 69%,
+      10% 55%,
+      0 42%,
+      14% 36%,
+      7% 20%,
+      24% 21%,
+      28% 4%,
+      42% 13%
+    );
+  }
+  .burst:after {
+    inset: 3%;
+    background: var(--burst, var(--lime));
+  }
+  .burst span {
+    max-width: 72%;
+    white-space: pre-line;
+  }
+</style>

@@ -1,0 +1,89 @@
+---
+interface Props {
+  name: string;
+  title: string;
+  items: readonly { id: string; name: string; detail?: string }[];
+  value?: string;
+  hints?: boolean;
+}
+const { name, title, items, value, hints } = Astro.props;
+---
+
+<fieldset>
+  <legend>{title}</legend><div class:list={['options', { hints }]}>
+    {
+      items.map((o) => (
+        <label>
+          <>
+            <input type="radio" name={name} value={o.id} checked={value === o.id} required />
+            <span>
+              {o.name}
+              {hints && <small>{o.detail}</small>}
+            </span>
+          </>
+        </label>
+      ))
+    }
+  </div>
+</fieldset>
+<style>
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 8px;
+  }
+  .options label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0.65em 0.8em;
+    border: 2px solid var(--ink);
+    border-radius: 9px;
+    min-height: 48px;
+    background: white;
+    cursor: pointer;
+    font-size: max(16px, 0.93em);
+  }
+  .options label:has(:checked) {
+    background: var(--yellow);
+    box-shadow: 2px 2px var(--ink);
+  }
+  .options label:has(:focus-visible) {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+  input {
+    accent-color: var(--ink);
+    margin: 0;
+    width: 17px;
+    height: 17px;
+    flex: none;
+    cursor: pointer;
+  }
+  small {
+    display: block;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  @media (max-width: 440px) {
+    .options:not(.hints) label {
+      flex: auto;
+      padding: 0.6em 0.42em;
+      gap: 5px;
+    }
+    .options {
+      gap: 7px;
+    }
+    .options input {
+      width: 15px;
+      height: 15px;
+    }
+  }
+  .hints label {
+    width: 100%;
+    justify-content: start;
+  }
+</style>

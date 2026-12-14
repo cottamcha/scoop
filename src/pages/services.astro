@@ -1,0 +1,136 @@
+---
+import Base from '../layouts/Base.astro';
+import { available, binCopy, scoops } from '../config/services';
+import Art from '../components/Art.astro';
+import Arrow from '../components/Arrow.astro';
+---
+
+<Base>
+  <div class="wrap pad">
+    <span class="label">Our services</span><h1>Pick your scoop.</h1><p class="lead">
+      {binCopy}
+    </p>
+  </div>
+  {
+    available.map((s) => (
+      <section class:list={['service', { blue: s.id === 'multi' }]} id={s.id}>
+        <div class="wrap service-row">
+          <div>
+            <>
+              <h2>{s.title}</h2>
+              <p>{s.detail}</p>
+              <a
+                href={s.id === 'multi' ? '/get-a-quote?dogs=2&multi=1' : '/get-a-quote?service=' + s.id}
+                class={s.id === 'multi' ? 'btn' : 'line'}
+              >
+                Get a {s.name.toLowerCase()} quote <Arrow angle={-40} />
+              </a>
+            </>
+          </div>
+          <div class="visual">
+            <Art name={s.art} class="cut" play={s.id === 'multi'} />
+            {s.id === 'multi' && <Art name="guilty" class="cut" />}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+  {
+    scoops
+      .filter((s) => s.id === 'reset')
+      .map((s) => (
+        <section class="yellow">
+          <div class="wrap service-row">
+            <>
+              <div>
+                <>
+                  <h2>{s.name}</h2>
+                  <p>{s.detail}</p>
+                  <a class="line" href={s.link}>
+                    Ask about a reset <Arrow angle={-40} />
+                  </a>
+                </>
+              </div>
+              <div class="visual">
+                <Art name={s.art} />
+              </div>
+            </>
+          </div>
+        </section>
+      ))
+  }
+</Base>
+<style>
+  .service-row {
+    display: grid;
+    grid-template-columns: 15% minmax(0, 1fr);
+    align-items: center;
+    gap: 5%;
+    padding-block: clamp(36px, 4vw, 72px);
+    border-top: var(--border);
+  }
+  .service-row > div:first-child {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 12px 6%;
+  }
+  h2 {
+    font-size: clamp(34px, 4vw, 72px);
+    grid-row: 1/3;
+  }
+  .service-row p {
+    margin: 0;
+  }
+  .service-row a {
+    justify-self: start;
+  }
+  .visual {
+    order: -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .visual :global(.art) {
+    width: 78%;
+    transform: rotate(-12deg);
+  }
+  .blue .visual :global(.art) {
+    width: 64%;
+  }
+  .visual :global(.art + .art) {
+    transform: rotate(15deg) translateY(18%);
+    margin-left: -18%;
+  }
+  .blue .service-row {
+    border: none;
+  }
+  .service:target h2 {
+    text-decoration: underline;
+    text-decoration-color: var(--yellow);
+    text-underline-offset: 0.09em;
+  }
+  @media (max-width: 900px) {
+    .service-row {
+      grid-template-columns: 1fr 23%;
+      gap: 1em;
+    }
+    .service-row > div:first-child {
+      display: contents;
+    }
+    .visual {
+      order: 0;
+      grid-column: 2;
+      grid-row: 1;
+    }
+    h2 {
+      grid-row: 1;
+      grid-column: 1;
+      font-size: clamp(28px, 7.8vw, 46px);
+    }
+    .service-row p,
+    .service-row a {
+      grid-column: 1/-1;
+    }
+  }
+</style>

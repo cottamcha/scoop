@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
+import Garden from '../components/Garden.astro';
+import { assets } from '../config/assets';
+import { about } from '../content/about';
+import { business } from '../config/business';
+---
+
+<Base>
+  <section class="wrap split pad">
+    <div>
+      <span class="label">About {business.name}</span><h1>Mind your step.</h1><p class="lead">
+        {about.story}
+      </p>
+    </div><Garden />
+  </section>
+  <section class="blue">
+    <div class="wrap pad split align">
+      <div><h2>Why we scoop.</h2><p>{about.why}</p></div><div>
+        {assets.founders && <Image {...assets.founders} width={640} />}<h3>Behind the scoop</h3>{
+          about.founders ? (
+            <p>{about.founders}</p>
+          ) : (
+            <p class="placeholder">Founder story and photo to follow.</p>
+          )
+        }
+      </div>
+    </div>
+  </section>
+  <section class="wrap pad">
+    <h2>What matters to us</h2>{
+      about.values.map(([title, body]) => (
+        <div class="value split">
+          <>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </>
+        </div>
+      ))
+    }
+  </section>
+  <section class="pink band">
+    <div class="wrap pad split">
+      <Art name="happy" class="cut" play /><div>
+        <h2>Good boy. Bad habits.</h2><p class="lead">{about.mascot}</p><span class="label"
+          >Give his ears a tap</span
+        >
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .value {
+    border-top: var(--border);
+    padding: 1rem 0;
+  }
+  .value:first-of-type {
+    margin-top: 3rem;
+  }
+  .pink :global(.art) {
+    width: 60%;
+    margin: auto;
+    transform: rotate(-12deg);
+  }
+  .placeholder {
+    border: 2px dashed;
+    padding: 1em;
+  }
+  @media (max-width: 760px) {
+    .value {
+      gap: 0;
+    }
+  }
+</style>

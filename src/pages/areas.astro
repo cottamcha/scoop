@@ -1,0 +1,100 @@
+---
+import { enquiry } from '../content/enquiry';
+import Base from '../layouts/Base.astro';
+import Check from '../components/Check.astro';
+import Art from '../components/Art.astro';
+import { locations } from '../config/coverage';
+import { features } from '../config/features';
+---
+
+<Base>
+  <section class="blue">
+    <div class="wrap pad">
+      <span class="label">Service areas</span><h1>{enquiry.area}</h1>
+      {features.coverage && <p class="lead">Enter your full postcode to check your district.</p>}<Check
+      />
+    </div>
+  </section>
+  <section class="wrap pad split">
+    <Art name="confused" play class="cut" /><div>
+      <h2>Local rounds</h2>
+      {
+        locations.length ? (
+          locations.map((l) => (
+            <details>
+              <>
+                <summary>{l.name}</summary>
+                <p>{l.intro}</p>
+                <strong>
+                  {
+                    { covered: 'Covered', outside: 'Outside our area', confirm: 'Check with us' }[
+                      l.status
+                    ]
+                  }{' '}
+                  · {l.districts.join(', ')}
+                </strong>
+                <p>{l.details}</p>
+              </>
+            </details>
+          ))
+        ) : (
+          <p>{enquiry.unlisted}</p>
+        )
+      }
+    </div>
+  </section>
+</Base>
+<style>
+  h1 {
+    max-width: 14ch;
+  }
+  h2 {
+    margin-bottom: 0.5em;
+  }
+  .wrap :global(.art) {
+    width: 55%;
+    margin: auto;
+    transform: rotate(-8deg);
+  }
+
+  .blue .wrap {
+    position: relative;
+  }
+  @media (min-width: 1000px) {
+    .blue .wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 5%;
+      align-items: center;
+    }
+    .blue h1 {
+      grid-row: 2/4;
+      font-size: 7vw;
+    }
+    .blue .label {
+      grid-column: 1/-1;
+    }
+    .blue p {
+      align-self: end;
+    }
+    .blue :global(.checker) {
+      align-self: start;
+    }
+  }
+  @media (max-width: 760px) {
+    .split {
+      display: block;
+    }
+    .wrap :global(.art) {
+      float: right;
+      width: 24%;
+      margin-left: 15px;
+    }
+    .split h2 {
+      font-size: 36px;
+    }
+    .blue .wrap {
+      padding-top: 38px;
+    }
+  }
+</style>

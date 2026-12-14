@@ -1,0 +1,247 @@
+---
+import { enquiry } from '../content/enquiry';
+import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
+import Count from '../components/Count.astro';
+import Options from '../components/Options.astro';
+import Arrow from '../components/Arrow.astro';
+import { frequencies, gardens, binCopy } from '../config/services';
+import { pricing, workload } from '../config/pricing';
+---
+
+<Base>
+  <div class="yellow">
+    <section class="wrap pad split">
+      <div>
+        <span class="label">Pricing</span><h1>A tidy sum.</h1>
+        <p>{pricing.mode === 'enquiry' ? enquiry.pricingIntro : enquiry.pricingEstimate}</p>
+        <form action="/get-a-quote" id="price">
+          <Count />
+          <Options name="service" title="How often?" items={frequencies} value={frequencies[0]?.id} />
+          <Options name="garden" title="Garden size" items={gardens} value="medium" />
+
+          <label
+            >What’s on the lawn now?<select name="load"
+              >{workload.loads.map((l) => <option value={l.id}>{l.name}</option>)}</select
+            ></label
+          >
+          <label
+            >Layout and access<select name="layout"
+              >{workload.layouts.map((l) => <option value={l.id}>{l.name}</option>)}</select
+            ></label
+          >
+        </form>
+      </div>
+      <div class="receipt">
+        <Art name="guilty" play class="cut" />
+        <span class="label">Visit summary</span><h2>Your scoop</h2>
+        <div aria-live="polite">
+          <dl>
+            <dt>Dogs</dt><dd></dd><dt>Frequency</dt><dd></dd><dt>Garden</dt><dd></dd><dt>
+              Build-up
+            </dt><dd></dd><dt>Access</dt><dd></dd>
+          </dl>
+          {pricing.mode === 'demo' && <strong>Demo only. Sample prices.</strong>}
+          <span id="scope" class="label"></span><h3 id="amount">Personalised quote</h3>
+          <p id="first"></p><p id="explain">{enquiry.priceNote}</p>
+        </div>
+        <button class="btn blue" type="submit" form="price">Get my quote <Arrow /></button>
+      </div>
+    </section>
+  </div>
+  <div class="wrap notes">
+    <h3>What’s included?</h3><p>
+      {binCopy} Let us know about access and the current condition of your garden when you enquire.
+    </p>
+    <span class="marker"
+      >{workload.approved ? 'Pricing guide' : 'Proposed terms · awaiting approval'}</span
+    >
+    {
+      workload.rules.map(([title, body]) => (
+        <details>
+          <>
+            <summary>{title}</summary>
+            <p>{body}</p>
+          </>
+        </details>
+      ))
+    }
+  </div></Base
+>
+<script>
+  import { enquiry } from '../content/enquiry';
+
+  import { assess, pounds } from '../utils/pricing';
+  import { gardens, frequencies } from '../config/services';
+  import { pricing } from '../config/pricing';
+  import { track } from '../integrations/analytics';
+  const form = document.querySelector<HTMLFormElement>('#price')!;
+  function update() {
+    const data = new FormData(form),
+      dogs = Number(data.get('dogs')),
+      service = String(data.get('service')),
+      garden = String(data.get('garden'));
+    const plan = assess({
+      dogs,
+      service,
+      garden,
+      layout: String(data.get('layout')),
+      load: String(data.get('load')),
+    });
+    const amount = plan.maintenance ?? plan.oneOff;
+    document.querySelector('#scope')!.textContent =
+      service === 'once' ? 'Single clean' : 'Ongoing maintenance only';
+    document.querySelector('#first')!.textContent = plan.message + '.';
+    const rows = [
+      dogs > 0 && dogs <= 99 && Number.isInteger(dogs) ? String(dogs) : 'Check count',
+      frequencies.find((s) => s.id === service)?.name,
+      gardens.find((g) => g.id === garden)?.name,
+      ...[...form.querySelectorAll('select')].map((select) => select.selectedOptions[0].text),
+    ];
+    document.querySelectorAll('dd').forEach((d, i) => (d.textContent = rows[i] || 'Choose an option'));
+    document.querySelector('#amount')!.textContent =
+      amount !== null ? pounds(amount) : 'Personalised quote';
+    document.querySelector('#explain')!.textContent =
+      amount === null
+        ? enquiry.priceNote
+        : pricing.mode === 'demo'
+          ? 'For illustration only. Ask us for your actual price.'
+          : 'Estimated price for the selected scope.';
+  }
+  if (form) {
+    form.oninput = () => {
+      update();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelector('.receipt dl')?.animate(
+          [
+            { transform: 'translateY(-6px)', opacity: 0.65 },
+            { transform: 'translateY(0)', opacity: 1 },
+          ],
+          { duration: 190, easing: 'ease-out' },
+        );
+      }
+    };
+    form.addEventListener('change', (e) => {
+      if ((e.target as HTMLInputElement).name === 'service') track('service_selected');
+    });
+    window.addEventListener('pageshow', update);
+    update();
+  }
+</script>
+<style>
+  h1 {
+    font-size: clamp(56px, 7.4vw, 124px);
+  }
+  form {
+    display: grid;
+    gap: 1.05em;
+  }
+  .receipt {
+    background: white;
+    position: relative;
+    padding: clamp(22px, 4vw, 70px);
+    border: var(--border);
+    box-shadow: var(--shadow);
+    transform: rotate(2deg);
+    width: 94%;
+    margin: auto;
+  }
+  .receipt :global(.art) {
+    position: absolute;
+    right: 0;
+    top: -10%;
+    width: 26%;
+    transform: rotate(14deg);
+  }
+  .receipt .label {
+    max-width: 80%;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 9px 10px;
+    font-size: 0.88em;
+    border-block: 2px dashed;
+    padding: 1em 0;
+    font-family: var(--mono);
+  }
+  dd {
+    text-align: right;
+    text-wrap: balance;
+    font-weight: bold;
+    margin: 0;
+  }
+  .notes {
+    padding-block: 2.5em;
+    border-top: var(--border);
+  }
+  strong {
+    display: block;
+    background: var(--pink);
+    margin-bottom: 15px;
+    padding: 0.5em;
+  }
+  @media (max-width: 760px) {
+    .split {
+      gap: 65px;
+    }
+  }
+
+  .receipt:after {
+    content: '';
+    position: absolute;
+    bottom: -14px;
+    left: -2px;
+    right: -2px;
+    height: 14px;
+    background: conic-gradient(from -45deg at 50% 100%, white 90deg, transparent 0) 0 0/24px 12px
+      repeat-x;
+    filter: drop-shadow(0 3px var(--ink));
+  }
+  .receipt {
+    border-bottom: 0;
+    box-shadow: 4px 0 var(--ink);
+  }
+  .receipt h2 {
+    font-size: clamp(35px, 4.8vw, 80px);
+  }
+  @media (max-width: 760px) {
+    .receipt {
+      transform: rotate(-1deg);
+    }
+    .receipt :global(.art) {
+      right: 2%;
+      width: min(23%,100px);
+      top: -35px;
+    }
+    .receipt dl {
+      padding: 1em 0;
+    }
+    .split {
+      padding-top: 36px;
+    }
+  }
+  .notes .marker {
+    margin: 1.6em 0 2em;
+  }
+  .notes details p {
+    max-width: 70ch;
+  }
+  #scope {
+    margin-bottom: 0.6em;
+  }
+  .receipt h3 {
+    font-size: clamp(26px, 2.7vw, 42px);
+  }
+  #first {
+    font-weight: 800;
+  }
+  @media (min-width: 761px) {
+    .receipt {
+      position: sticky;
+      top: 1rem;
+      align-self: start;
+      margin-top: 3em;
+    }
+  }
+</style>

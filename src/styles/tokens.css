@@ -1,0 +1,22 @@
+:root {
+  --print-blue: #1b33dd;
+  --blue: #2945ff;
+  --ink: #171717;
+  --cream: #fff3da;
+  --white: #fff;
+  --yellow: #ffd83d;
+  --pink: #ff8bcb;
+  --lime: #c7f442;
+  --orange: #ff7940;
+  --green: #a8e687;
+  --error: #9c1730;
+  --display: 'Bricolage Grotesque Variable', Arial, sans-serif;
+  --body: 'DM Sans Variable', Arial, sans-serif;
+  --mono: 'Courier New', monospace;
+  --border: 2.5px solid var(--ink);
+  --shadow: 4px 5px 0 var(--ink);
+  --radius: 12px;
+  --gap: clamp(2rem, 6vw, 7rem);
+  --space: clamp(3.5rem, 7vw, 8rem);
+  --press: 140ms ease-out;
+}

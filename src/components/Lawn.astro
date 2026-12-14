@@ -1,0 +1,175 @@
+---
+import Art from './Art.astro';
+---
+
+<div class="demo">
+  <div class="scene">
+    <svg
+      viewBox="0 0 540 360"
+      aria-hidden="true"
+      stroke="var(--ink)"
+      stroke-width="3"
+      stroke-linejoin="round"
+    >
+      <path fill="#86cb6b" d="M0 0H540V360H0Z"></path>
+      <path
+        stroke="#78bb60"
+        stroke-width="72"
+        d="M120 0L-70 360M275 0L85 360M430 0L240 360M585 0L395 360"></path>
+      {
+        Array.from({ length: 11 }, (_, i) => (
+          <path transform={'translate(' + i * 50 + ' 0)'} d="M0 0h50v38L25 52 0 38Z" fill="#f0b36d" />
+        ))
+      }
+      <path fill="#fbd298" d="M0 9H540V25H0Z"></path>
+      <path d="M0 250Q60 230 115 283T260 330T400 280T540 315V360H0Z" fill="#fff3da"></path>
+      <path fill="none" d="M25 315l36-12 37 39M179 319l-10 41m189-50 14 50m101-80-13 80"></path>
+      {
+        [
+          [50, 55],
+          [488, 50],
+          [510, 237],
+        ].map(([x, y]) => (
+          <g transform={'translate(' + x + ' ' + y + ')'}>
+            <>
+              <path
+                fill="#359e58"
+                d="M-36 10Q-61-24-17-28Q10-63 30-27Q70-24 46 9Q62 38 22 36Q-10 65-29 36Q-61 36-36 10Z"
+              />
+              <path
+                fill="var(--lime)"
+                d="M-18-7Q-33-28-6-16Q6-38 19-12Q43-4 14 10Q8 29-11 6Q-35 19-18-7Z"
+              />
+            </>
+          </g>
+        ))
+      }
+      {
+        [
+          [62, 203],
+          [423, 129],
+          [160, 82],
+          [254, 240],
+          [340, 65],
+          [382, 226],
+          [196, 168],
+        ].map(([x, y]) => (
+          <path
+            transform={'translate(' + x + ' ' + y + ')'}
+            fill="none"
+            d="M-8-4l7 6 3-12m3 12 6-6"
+            stroke-linecap="round"
+          />
+        ))
+      }
+    </svg>
+    <Art name="flower" class="bloom" /><Art name="ball" play class="toy" />
+    {
+      [
+        [12, 36],
+        [35, 58],
+        [47, 24],
+        [67, 49],
+        [75, 18],
+      ].map(([x, y]) => (
+        <span class="deposit" style={'left:' + x + '%;top:' + y + '%'}>
+          <Art name="poo" />
+        </span>
+      ))
+    }
+    <Art name="run" class="cleanDog" />
+  </div>
+  <label for="clear">Slide to scoop <output for="clear">0 / 5</output></label>
+  <input type="range" id="clear" value="0" min="0" max="5" step="1" />
+  <div class="ends"><button type="button">Before</button><button type="button">After</button></div>
+</div>
+<script>
+  const slider = document.querySelector<HTMLInputElement>('#clear')!;
+  function render() {
+    const n = slider.valueAsNumber;
+    document.querySelectorAll('.deposit').forEach((el, i) => el.classList.toggle('gone', i < n));
+    document.querySelector('.cleanDog')!.classList.toggle('back', n === 5);
+    document.querySelector('output')!.textContent = n === 5 ? 'All clear!' : n + ' / 5';
+    slider.setAttribute('aria-valuetext', n + ' of 5 collected');
+  }
+  document.querySelectorAll<HTMLButtonElement>('.ends button').forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        slider.value = String(i * 5);
+        render();
+      }),
+  );
+  slider.oninput = render;
+  render();
+</script>
+<style>
+  .demo {
+    background: var(--cream);
+    color: var(--ink);
+    border: var(--border);
+    box-shadow: var(--shadow);
+    padding: 12px;
+    transform: rotate(1.5deg);
+  }
+  .scene {
+    position: relative;
+    overflow: hidden;
+    border: 2px solid;
+  }
+  .scene svg {
+    width: 100%;
+  }
+  .deposit,
+  .scene :global(.cleanDog),
+  .scene :global(.bloom),
+  .scene :global(.toy) {
+    position: absolute;
+    width: 14%;
+    transition:
+      transform 0.25s ease-out,
+      opacity 0.2s;
+  }
+  .scene :global(.bloom) {
+    left: 2%;
+    top: 7%;
+  }
+  .scene :global(.toy) {
+    width: 15%;
+    right: 6%;
+    bottom: 3%;
+  }
+  .scene :global(.cleanDog) {
+    left: 30%;
+    top: 17%;
+    width: 45%;
+    transform: translateX(-30%) scale(0.5);
+    opacity: 0;
+  }
+  .scene :global(.cleanDog.back) {
+    transform: none;
+    opacity: 1;
+  }
+  .gone {
+    transform: rotate(-40deg) scale(0);
+  }
+  label,
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 0.5em;
+  }
+  label {
+    margin-top: 1em;
+  }
+  input {
+    height: 44px;
+    accent-color: var(--blue);
+    cursor: ew-resize;
+    margin: 0;
+  }
+  button {
+    min-height: 44px;
+    text-decoration: underline;
+    font-weight: 800;
+  }
+</style>

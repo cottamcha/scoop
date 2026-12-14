@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { legal } from '../content/legal';
+export function getStaticPaths() {
+  return Object.entries(legal).map(([slug, content]) => ({
+    params: { legal: slug },
+    props: { content },
+  }));
+}
+const { content } = Astro.props;
+---
+
+<Base
+  ><article class="wrap pad">
+    {content.draft && <span class="label">Draft / awaiting review</span>}<h1>{content.title}</h1>{
+      content.body.map((p) => <p>{p}</p>)
+    }
+  </article></Base
+>

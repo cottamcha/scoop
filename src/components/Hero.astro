@@ -1,0 +1,392 @@
+---
+import { Image } from 'astro:assets';
+import { assets } from '../config/assets';
+import { home } from '../content/home';
+import Art from './Art.astro';
+import Arrow from './Arrow.astro';
+import Check from './Check.astro';
+---
+
+<section class="hero blue">
+  <div class="wrap poster">
+    <div class="pitch">
+      <div class="kicker">{home.eyebrow}</div><h1>
+        {home.headline[0]}<br /><span
+          >{home.headline[1]}<svg aria-hidden="true" viewBox="0 0 400 32" preserveAspectRatio="none"
+            ><path d="M3 25Q170 -11 394 11Q405 14 392 18Q180 10 4 31Q0 30 3 25" fill="var(--yellow)"
+            ></path></svg
+          ></span
+        >
+      </h1>
+      <p>{home.intro}</p>
+      <Check />
+      <a href="/how-it-works" class="line how"><Arrow angle={45} /> See how it works</a>
+    </div>
+    <div class="portrait">
+      <Image
+        {...assets.portrait}
+        widths={[365, 550, 625, 760, 920, 1254]}
+        sizes="(max-width: 760px) min(79vw, 420px), min(46vw, 735px)"
+        format="avif"
+        quality={64}
+        loading="eager"
+        fetchpriority="high"
+      />
+      <svg
+        class="rays"
+        viewBox="0 0 100 85"
+        aria-hidden="true"
+        fill="none"
+        stroke="var(--yellow)"
+        stroke-width="8"
+        stroke-linecap="round"><path d="M8 35l31 22M42 10l16 29M79 6l1 25"></path></svg
+      >
+      <svg
+        aria-hidden="true"
+        class="sparkles"
+        viewBox="0 0 80 90"
+        fill="none"
+        stroke="var(--cream)"
+        stroke-width="4.2"
+        stroke-linejoin="round"
+        ><path d="M31 24Q33 53 58 54Q33 58 31 85Q26 56 4 55Q29 52 31 24Z"></path><path
+          fill="var(--cream)"
+          d="M63 3q0 16 13 16-12 1-13 17-2-16-14-17 13-1 14-16Z"></path></svg
+      >
+      <div class="stamp">
+        <svg viewBox="0 0 160 160" aria-label="Less poo. More play." role="img"
+          ><circle cx="80" cy="80" r="77" stroke="var(--ink)" stroke-width="3.5" fill="var(--pink)"
+          ></circle><defs
+            ><path id="ring" d="M80 80m-55 0a55 55 0 1 1 110 0a55 55 0 1 1 -110 0"></path></defs
+          ><text><textPath href="#ring" textLength="345">LESS POO • MORE PLAY • </textPath></text></svg
+        >
+        <Art name="paw" />
+      </div>
+      <Art name="poo" class="cut hero-poo" />
+      <Art name="ball" play class="cut hero-ball" />
+    </div>
+  </div>
+</section>
+<div class="ticker lime" aria-hidden="true">
+  {
+    home.ticker.map((line, i) => (
+      <span>
+        {line}
+        <Art name={['bone', 'flower', 'paw', 'ball'][i]} />
+      </span>
+    ))
+  }
+</div>
+<style>
+  .hero {
+    overflow: hidden;
+  }
+  .poster {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: min(48.5vw, 780px);
+  }
+  .pitch {
+    position: relative;
+    z-index: 1;
+    width: 56%;
+    padding: clamp(40px, 4.6vw, 76px) 0 clamp(34px, 3.4vw, 60px);
+  }
+  h1 {
+    font-size: clamp(65px, 8.5vw, 137px);
+    line-height: 0.97;
+    letter-spacing: -0.032em;
+    margin-left: -0.042em;
+    white-space: nowrap;
+  }
+  h1 span {
+    position: relative;
+  }
+  h1 svg {
+    position: absolute;
+    width: 60%;
+    height: 0.21em;
+    bottom: -0.02em;
+    right: 1%;
+    transform: rotate(-2deg);
+  }
+  .pitch p {
+    font-size: clamp(18px, 1.5vw, 24px);
+    line-height: 1.36;
+    max-width: 24em;
+    margin: 1.65em 0 1.2em;
+    letter-spacing: -0.025em;
+    font-weight: 550;
+    text-wrap: pretty;
+  }
+  .how {
+    margin-top: 1.35em;
+    font-size: clamp(16px, 1.23vw, 20px);
+  }
+  .portrait {
+    position: absolute;
+    bottom: -2px;
+    width: 52.4%;
+    right: -3%;
+    aspect-ratio: 1;
+  }
+  .portrait > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .portrait > :global(*:not(img)) {
+    position: absolute;
+  }
+  .stamp {
+    width: 22%;
+    top: 6%;
+    right: -1%;
+    transform: rotate(15deg);
+    filter: drop-shadow(3px 4px var(--ink));
+    line-height: 0;
+  }
+  .stamp text {
+    font: 400 20px 'Archivo Black';
+    letter-spacing: 0.03em;
+    fill: var(--ink);
+  }
+  .stamp :global(.art) {
+    position: absolute;
+    left: 23%;
+    top: 23%;
+    width: 54%;
+  }
+  .rays {
+    width: 15%;
+    top: 1%;
+    left: 13%;
+    transform: rotate(-10deg);
+  }
+  .sparkles {
+    width: 10%;
+    top: 48%;
+    right: -3%;
+  }
+  .portrait :global(.hero-poo) {
+    width: 21%;
+    bottom: 8%;
+    left: 4%;
+    transform: rotate(-13deg);
+  }
+  .portrait :global(.hero-ball) {
+    width: 14%;
+    bottom: 6%;
+    right: 0;
+    transform: rotate(-15deg);
+  }
+  .ticker {
+    display: flex;
+    align-items: center;
+    gap: 2.6vw;
+    border-block: var(--border);
+    white-space: nowrap;
+    overflow: hidden;
+    justify-content: center;
+    padding: 0.55em 0;
+    font: 800 clamp(19px, 1.85vw, 30px)/1 var(--display);
+    text-transform: uppercase;
+    letter-spacing: -0.04em;
+  }
+  .ticker > span {
+    display: flex;
+    align-items: center;
+    gap: 2.6vw;
+  }
+  .ticker :global(.art) {
+    width: 1.85em;
+    transform: rotate(-12deg);
+  }
+  @media (min-width: 761px) and (max-width: 1100px) {
+    .pitch p {
+      max-width: 20em;
+    }
+    .poster .pitch {
+      width: 54%;
+    }
+    .portrait {
+      right: -4%;
+      width: 52%;
+    }
+    .rays {
+      top: -6%;
+    }
+    .stamp {
+      top: -8%;
+    }
+    .sparkles {
+      right: 0;
+    }
+  }
+  @media (max-width: 760px) {
+    .poster {
+      display: block;
+    }
+    .pitch {
+      padding: 28px 0 0;
+      width: 100%;
+    }
+    h1 {
+      font-size: min(16.1vw, 100px);
+    }
+    .pitch p {
+      font-size: clamp(17px, 4.6vw, 21px);
+      margin: 1.25em 0 1em;
+      max-width: 24em;
+      text-wrap: balance;
+    }
+    .portrait {
+      position: relative;
+      right: auto;
+      width: min(79vw, 420px);
+      margin: -3px 0 0 auto;
+      left: 2%;
+    }
+    .how {
+      margin-top: 0.55em;
+    }
+    .stamp {
+      right: 2%;
+      width: 25%;
+      top: 1%;
+    }
+    .rays {
+      top: 0;
+      left: 12%;
+    }
+    .sparkles {
+      right: auto;
+      left: -11%;
+      top: 38%;
+    }
+    .portrait :global(.hero-poo) {
+      width: 24%;
+      left: -6%;
+    }
+    .portrait :global(.hero-ball) {
+      right: 0;
+    }
+  }
+  .ticker {
+    justify-content: space-around;
+    gap: 0;
+    padding-inline: 2%;
+    font-size: 1.5vw;
+  }
+  .ticker > span {
+    gap: 2vw;
+  }
+  @media (max-width: 1000px) {
+    .ticker > span:last-child {
+      display: none;
+    }
+    .ticker {
+      font-size: 2vw;
+    }
+  }
+  @media (max-width: 760px) {
+    .ticker > span:nth-child(2) {
+      display: none;
+    }
+    .ticker {
+      font-size: 3.45vw;
+    }
+    .ticker > span {
+      gap: 3vw;
+    }
+  }
+  @media (max-width: 520px) {
+    .ticker > span:nth-child(3) {
+      display: none;
+    }
+    .ticker {
+      font-size: 5.6vw;
+      letter-spacing: -0.025em;
+    }
+    .ticker > span {
+      gap: 5vw;
+    }
+    .ticker > span:before {
+      content: '';
+      width: 1.75em;
+      height: 1.75em;
+      background: var(--ink);
+      clip-path: polygon(50% 0, 60% 37%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 37%);
+    }
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.65em;
+    margin-bottom: 1.4em;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font: 700 clamp(13px, 1.1vw, 18px) var(--mono);
+  }
+  .kicker:before {
+    content: '';
+    width: 1.35em;
+    height: 1.35em;
+    background: var(--lime);
+    clip-path: polygon(
+      40% 0,
+      60% 0,
+      60% 27%,
+      84% 9%,
+      96% 26%,
+      71% 46%,
+      100% 60%,
+      91% 79%,
+      61% 64%,
+      61% 100%,
+      39% 100%,
+      39% 64%,
+      9% 79%,
+      0 60%,
+      29% 46%,
+      4% 26%,
+      16% 9%,
+      40% 27%
+    );
+  }
+  h1 span {
+    color: var(--yellow);
+  }
+  h1 svg {
+    width: 55%;
+    right: 4%;
+    bottom: -0.07em;
+  }
+  h1 svg path {
+    fill: var(--pink);
+  }
+  .stamp {
+    top: 9%;
+    right: 0;
+    transform: rotate(12deg);
+  }
+  @media (max-width: 760px) {
+    .kicker {
+      margin-bottom: 1em;
+      font-size: clamp(11px, 3.23vw, 15px);
+    }
+    .pitch p {
+      font-size: clamp(16px, 4.45vw, 20px);
+      text-wrap: pretty;
+    }
+    .stamp {
+      top: 0;
+      right: 2%;
+    }
+    .portrait {
+      width: min(73vw, 400px);
+    }
+  }
+</style>

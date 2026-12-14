@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.runtime/
+.astro/
+.env
+.env.local
+*.log
+qa/

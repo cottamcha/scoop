@@ -1,0 +1,202 @@
+---
+import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
+import Burst from '../components/Burst.astro';
+import Check from '../components/Check.astro';
+import Lawn from '../components/Lawn.astro';
+import Arrow from '../components/Arrow.astro';
+import { visit as v } from '../content/visit';
+import { features } from '../config/features';
+---
+
+<Base>
+  <section class="poster pink band">
+    <div class="wrap pad">
+      <div>
+        <span class="marker">How it works</span><h1>{v.title[0]}<br /><em>{v.title[1]}</em></h1><p
+          class="lead"
+        >
+          {v.intro}
+        </p>
+      </div>
+      <div class="duo"><Art name="proud" play class="cut" /><Burst words={'Poo\npatrol'} /></div>
+    </div>
+  </section>
+  <section class="wrap pad split start">
+    <div><span class="label">01 / Your quote</span><h2>{v.start}</h2><p>{v.price}</p><Check /></div>
+    <ol class="ticket yellow">
+      {
+        v.booking.map((step, i) => (
+          <li>
+            <Art name={['gate', 'happy', 'duo', 'calendar'][i]} />
+            {step}
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+  <section class="ink">
+    <div class="wrap pad split prep">
+      <div>
+        <span class="label">02 / Garden access</span><h2>{v.before}</h2><Art name="gate" class="cut" />
+      </div>
+      <ul>{v.checklist.map((item) => <li>{item}</li>)}</ul>
+    </div>
+  </section>
+  <section class="blue">
+    <div class="wrap pad split work">
+      <div>
+        <span class="label">03 / The visit</span><h2>{v.work}</h2><ol>
+          {v.process.map((t) => <li>{t}</li>)}
+        </ol><div class="tools">
+          <Art name="scoop" /><Arrow /><Art name="bag" /><Arrow /><Art name="bin" />
+        </div>
+      </div>
+      <Lawn />
+    </div>
+  </section>
+  <section class="lime band">
+    <div class="wrap pad split play">
+      <Art name="run" play /><div>
+        <span class="label">04 / The good bit</span><h2>{v.play}</h2><p class="lead">{v.reward}</p>
+      </div>
+    </div>
+  </section>
+  <section class="wrap pad split">
+    <div><span class="label">05 / Next time</span><h2>{v.repeat}</h2></div><div>
+      <p class="lead">{v.regular}</p><a class="line" href={features.pricing ? '/pricing' : '/services'}
+        >{features.pricing ? 'Explore pricing' : 'See visit options'} <Arrow /></a>
+    </div>
+  </section>
+</Base>
+<style>
+  .poster .wrap {
+    display: grid;
+    grid-template-columns: 60% 40%;
+    align-items: center;
+    padding-block: 3.5vw;
+  }
+  h1 {
+    font-size: min(10.5vw, 168px);
+    letter-spacing: -0.065em;
+    line-height: 0.91;
+    margin-top: 0.23em;
+  }
+  em {
+    color: var(--print-blue);
+    font-style: normal;
+  }
+  .duo {
+    position: relative;
+  }
+  .duo :global(.burst) {
+    position: absolute;
+    right: 1%;
+    top: 2%;
+    width: 37%;
+    font-size: min(2.1vw, 33px);
+  }
+  .ticket {
+    margin: 0;
+    padding: 1.25em 1.6em;
+    border: var(--border);
+    box-shadow: var(--shadow);
+    transform: rotate(-2deg);
+    list-style: none;
+  }
+  .ticket li,
+  .prep li {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    padding: 0.75em 0;
+    font-weight: 750;
+  }
+  .ticket li + li {
+    border-top: 2px dashed;
+  }
+  .ticket :global(.art) {
+    width: 14%;
+    flex: none;
+  }
+  .prep > div {
+    position: relative;
+  }
+  .prep :global(.art) {
+    position: absolute;
+    right: 3%;
+    top: -50%;
+    width: 24%;
+    transform: rotate(9deg);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .prep li {
+    border-bottom: 1px solid;
+  }
+  .prep li:before {
+    content: '';
+    width: 0.85em;
+    height: 0.42em;
+    border: solid var(--lime);
+    border-width: 0 0 4px 4px;
+    transform: rotate(-45deg);
+    flex: none;
+  }
+  .work ol {
+    padding-left: 1.25em;
+  }
+  .work li {
+    padding: 0.45em 0;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 4%;
+    width: 70%;
+  }
+  .tools :global(.art) {
+    width: 24%;
+  }
+  .play :global(.art) {
+    max-width: 440px;
+    margin: auto;
+  }
+  @media (max-width: 760px) {
+    .poster .wrap {
+      display: block;
+      padding-top: 32px;
+    }
+    .duo {
+      width: 70%;
+      max-width: 310px;
+      margin: -12px 0 16px auto;
+    }
+    .duo :global(.burst) {
+      font-size: min(4vw, 20px);
+    }
+    h1 {
+      font-size: 17vw;
+    }
+    .ticket {
+      padding: 0.5em 1em;
+    }
+    .prep :global(.art) {
+      width: 19%;
+      top: -5%;
+      right: 0;
+    }
+    .prep h2 {
+      max-width: 8ch;
+    }
+    .play :global(.art) {
+      width: 70%;
+    }
+    .play {
+      gap: 1em;
+    }
+  }
+</style>

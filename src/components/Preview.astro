@@ -1,0 +1,170 @@
+---
+import { home } from '../content/home';
+import { assumptions as a, periods, sizes, quiz } from '../config/calculator';
+import Art from './Art.astro';
+import Count from './Count.astro';
+import Arrow from './Arrow.astro';
+---
+
+<section class="pink band">
+  <div class="wrap pad split">
+    <div>
+      <span class="marker">The poo calculator</span><h2>{home.calculator}</h2>
+      <p>{quiz.preview}</p>
+      <div id="mini">
+        <Count /><label
+          >Dog size<select id="size"
+            >{
+              sizes.map((s) => (
+                <option value={s} selected={s === 'medium'}>
+                  {s[0].toUpperCase() + s.slice(1)}
+                </option>
+              ))
+            }</select
+          ></label
+        >
+        <label
+          >Time period<select id="period"
+            >{
+              Object.entries(periods).map(([key, title]) => (
+                <option value={key} selected={key === 'year'}>
+                  {title}
+                </option>
+              ))
+            }</select
+          ></label
+        >
+      </div>
+    </div>
+    <div class="answer">
+      <div class="pile" aria-hidden="true">
+        {Array.from({ length: 8 }, (_, i) => <Art name="poo" class={'chip piece' + i} />)}
+      </div>
+      <div class="number" aria-hidden="true"><span id="weight"></span><b>kg</b></div>
+      <div id="approx" role="status"></div>
+      <p>
+        Illustration only. Assumes {a.trips} poos per dog per day, all in the garden, at <span
+          id="grams">{a.grams.medium}</span
+        > g each.
+      </p>
+      <a class="btn blue" id="full" href="/poo-calculator">{quiz.cta} <Arrow angle={-40} /></a>
+    </div>
+  </div>
+</section>
+<script>
+  import { assumptions as a, sizes } from '../config/calculator';
+  import { count } from '../scripts/counter';
+  import { gardenEstimate, periodOf, round } from '../utils/garden';
+  const controls = document.querySelector('#mini');
+  if (controls) {
+    const dogs = controls.querySelector('input')!,
+      size = controls.querySelector<HTMLSelectElement>('#size')!,
+      period = controls.querySelector<HTMLSelectElement>('#period')!;
+    const output = document.querySelector<HTMLElement>('#weight')!,
+      link = document.querySelector<HTMLAnchorElement>('#full')!;
+    function update() {
+      const key = sizes.find((s) => s === size.value) ?? 'medium',
+        p = periodOf(period.value);
+      const n = dogs.validity.valid ? dogs.valueAsNumber : 1;
+      const result = gardenEstimate({ ...a, grams: a.grams[key], dogs: n, interval: 0, backlog: null })[
+        p
+      ];
+      link.href = '/poo-calculator?dogs=' + n + '&size=' + key + '&period=' + p;
+      count(output, result.kg);
+      output.parentElement!.style.fontSize = result.kg >= 1000 ? 'min(13vw,7.5rem)' : '';
+      document.querySelector('#grams')!.textContent = String(a.grams[key]);
+      document.querySelector('#approx')!.textContent = dogs.validity.valid
+        ? 'About ' + round(result.deposits) + ' poos per ' + p
+        : 'Enter 1 to 99 dogs. Showing one dog.';
+      document
+        .querySelector('#approx')!
+        .setAttribute(
+          'aria-label',
+          round(result.kg) + ' kg, about ' + round(result.deposits) + ' poos per ' + p,
+        );
+      document
+        .querySelectorAll<HTMLElement>('.chip')
+        .forEach((chip, i) =>
+          chip.classList.toggle('on', i < Math.min(8, Math.ceil(Math.log2(1 + result.kg)))),
+        );
+    }
+    controls.addEventListener('input', update);
+    update();
+  }
+</script>
+<style>
+  h2 {
+    margin-top: 0.35em;
+    max-width: 11ch;
+  }
+  #mini {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  #mini :global(.counter) {
+    grid-column: 1/-1;
+  }
+  .answer {
+    text-align: center;
+    min-width: 0;
+  }
+  .answer p {
+    font-size: 0.86em;
+    max-width: 36ch;
+    margin: 1.4em auto;
+  }
+  .number {
+    font: 800 min(10vw, 160px)/1 var(--display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.065em;
+  }
+  .number b {
+    font-size: 0.42em;
+    letter-spacing: -0.04em;
+  }
+  #approx {
+    font-weight: 850;
+    font-size: 1.23em;
+  }
+  .pile {
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    height: clamp(94px, 10vw, 164px);
+    margin-bottom: 1em;
+  }
+  .pile :global(.chip) {
+    width: 0;
+    transform: scale(0);
+    transition:
+      width 0.18s,
+      transform 0.22s;
+  }
+  .pile :global(.on) {
+    width: 24%;
+    transform: rotate(-8deg);
+  }
+  .pile :global(.on + .on) {
+    margin-left: -13.4%;
+  }
+  .pile :global(.on:nth-child(even)) {
+    transform: rotate(12deg) translateY(-23%);
+    z-index: 1;
+  }
+  @media (max-width: 760px) {
+    .number {
+      font-size: min(16.5vw, 105px);
+    }
+    .answer {
+      padding-top: 18px;
+    }
+    .pile {
+      width: min(100%, 400px);
+      margin: auto;
+    }
+    .answer :global(.btn) {
+      padding-inline: 1em;
+    }
+  }
+</style>

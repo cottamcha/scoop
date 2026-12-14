@@ -1,0 +1,91 @@
+---
+import Arrow from './Arrow.astro';
+import { features } from '../config/features';
+---
+
+{
+  features.coverage ? (
+    <form class="checker" novalidate>
+      <div class="entry">
+        <label>
+          <svg
+            width="24"
+            height="26"
+            viewBox="0 0 24 26"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.3"
+            aria-hidden="true"
+          >
+            <>
+              <path d="M21 10c0 7-9 14-9 14S3 17 3 10a9 9 0 1 1 18 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </>
+          </svg>
+          <input
+            aria-label="Enter your postcode"
+            name="postcode"
+            placeholder="Your postcode"
+            autocomplete="postal-code"
+            autocapitalize="characters"
+            maxlength="12"
+            required
+          />
+        </label>
+        <button>
+          Check my area <Arrow />
+        </button>
+      </div>
+      <div class="result" role="status" />
+      <a class="line" href="/get-a-quote" hidden>
+        Continue to quote <Arrow />
+      </a>
+      <small hidden>Registration for future coverage is currently unavailable.</small>
+    </form>
+  ) : (
+    <a class="btn" href="/get-a-quote">
+      Get a quote <Arrow />
+    </a>
+  )
+}
+<script>
+  import { postcode, invalid, messages } from '../utils/postcode';
+  import { track } from '../integrations/analytics';
+  import { connected } from '../integrations/enquiries';
+  document.querySelectorAll<HTMLFormElement>('.checker').forEach((form, i) => {
+    const input = form.querySelector('input')!,
+      status = form.querySelector<HTMLElement>('.result')!,
+      link = form.querySelector('a')!,
+      small = form.querySelector('small')!;
+    status.id = 'area-result-' + i;
+    input.setAttribute('aria-describedby', status.id);
+    input.oninput = () => {
+      link.hidden = small.hidden = true;
+      status.textContent = '';
+      input.removeAttribute('aria-invalid');
+    };
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const result = postcode(input.value);
+      if (!result) {
+        status.textContent = invalid;
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+      input.removeAttribute('aria-invalid');
+      input.value = result.value;
+      track('postcode_checked');
+      status.textContent = result.value + ' · ' + messages[result.status];
+      const outside = result.status === 'outside';
+      small.hidden = !outside || connected;
+      link.hidden = !small.hidden;
+      link.firstChild!.textContent = outside ? 'Register interest ' : 'Continue to quote ';
+      link.onclick = () => {
+        try {
+          sessionStorage.setItem('scoop-area', result.value);
+        } catch {}
+      };
+    };
+  });
+</script>

@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
+import Questions from '../components/Questions.astro';
+import { faqs } from '../content/faqs';
+---
+
+<Base>
+  <section class="wrap pad split align">
+    <div>
+      <span class="label">FAQs</span><h1>Any questions?</h1>
+      <Art name="confused" play />
+      <p>Still wondering? <a href="/contact">Get in touch</a></p>
+    </div>
+    <div>
+      <label
+        >Search questions<input id="find" type="search" placeholder="Try “bin” or “garden”" /></label
+      >
+      <label
+        >Topic<select id="topic"
+          ><option value="">All topics</option>{
+            [...new Set(faqs.map((f) => f[0]))].map((t) => <option>{t}</option>)
+          }</select
+        ></label
+      >
+      <p role="status" id="matches"></p><Questions />
+    </div>
+  </section>
+</Base>
+<script>
+  const find = document.querySelector<HTMLInputElement>('#find')!,
+    topic = document.querySelector<HTMLSelectElement>('#topic')!;
+  function filter() {
+    let count = 0;
+    document.querySelectorAll('details').forEach((d) => {
+      d.hidden = !!(
+        (topic.value && topic.value !== d.dataset.topic) ||
+        !d.textContent?.toLowerCase().includes(find.value.trim().toLowerCase())
+      );
+      if (!d.hidden) count++;
+    });
+    document.querySelector('#matches')!.textContent = count
+      ? count + ' ' + (count === 1 ? 'answer' : 'answers')
+      : 'No matches. Try another word or choose all topics.';
+  }
+  find.oninput = topic.onchange = filter;
+</script>
+<style>
+  h1 {
+    font-size: clamp(51px, 8vw, 125px);
+  }
+  .wrap :global(.art) {
+    width: 40%;
+    transform: rotate(-15deg);
+    margin-top: 45px;
+  }
+  label {
+    margin-bottom: 1em;
+  }
+  @media (max-width: 760px) {
+    .wrap :global(.art) {
+      display: none;
+    }
+  }
+</style>

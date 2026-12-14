@@ -1,0 +1,91 @@
+---
+interface Props {
+  name?: string;
+  label?: string;
+  value?: number;
+  max?: number;
+}
+const { name = 'dogs', label = 'Number of dogs', value = 1, max = 99 } = Astro.props;
+---
+
+<div class="counter">
+  <label for={name}>{label}</label>
+  <div>
+    <button type="button" aria-label={'Decrease ' + label.toLowerCase()} disabled={value <= 1}>−</button
+    >
+    <input
+      type="number"
+      name={name}
+      id={name}
+      inputmode="numeric"
+      min="1"
+      max={max}
+      value={value}
+      required
+    />
+    <button type="button" aria-label={'Increase ' + label.toLowerCase()}>+</button>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('.counter').forEach((el) => {
+    const input = el.querySelector('input')!,
+      [minus, plus] = el.querySelectorAll('button');
+    function sync() {
+      minus.disabled = input.valueAsNumber <= 1;
+      plus.disabled = input.valueAsNumber >= Number(input.max);
+    }
+    minus.onclick = () => {
+      input.stepDown();
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    plus.onclick = () => {
+      input.stepUp();
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    input.addEventListener('input', sync);
+    window.addEventListener('pageshow', sync);
+    sync();
+  });
+</script>
+<style>
+  .counter > div {
+    display: flex;
+    max-width: 320px;
+    border: var(--border);
+    border-radius: 10px;
+    overflow: visible;
+    background: white;
+    margin-top: 7px;
+  }
+  .counter input[type='number'] {
+    appearance: textfield;
+    flex: 1;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+    font-weight: 850;
+    font-size: 26px;
+    border: none;
+  }
+  input::-webkit-inner-spin-button,
+  input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+  }
+  button {
+    background: var(--yellow);
+    width: 56px;
+    min-height: 52px;
+    border-right: var(--border);
+    font-size: 28px;
+    font-weight: 900;
+    border-radius: 7px 0 0 7px;
+  }
+  button:last-child {
+    border: 0;
+    border-left: var(--border);
+    border-radius: 0 7px 7px 0;
+  }
+  button:hover {
+    background: var(--green);
+  }
+</style>

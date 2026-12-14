@@ -1,0 +1,15 @@
+---
+import { Image } from 'astro:assets';
+import { assets } from '../config/assets';
+import Art from './Art.astro';
+---
+
+<div class="garden">
+  <Image
+    {...assets.garden}
+    widths={[384, 640, 720, 880, 1200]}
+    sizes="(max-width: 760px) 84vw, 40vw"
+    format="avif"
+    quality={58}
+  /><Art name="sun" class="cut" />
+</div>

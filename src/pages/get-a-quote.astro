@@ -1,0 +1,399 @@
+---
+import { enquiry } from '../content/enquiry';
+import { workload } from '../config/pricing';
+import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
+import Count from '../components/Count.astro';
+import Options from '../components/Options.astro';
+import Arrow from '../components/Arrow.astro';
+import { frequencies, gardens, binCopy } from '../config/services';
+import { connected } from '../integrations/enquiries';
+const titles = [
+  'Where are you?',
+  'Meet the pack.',
+  'Your garden.',
+  'How often?',
+  'Your details.',
+  'All looking good?',
+];
+const choices = (items: string[]) => items.map((name) => ({ name, id: name }));
+---
+
+<Base>
+  <div class="blue">
+    <section class="wrap pad">
+      <aside>
+        <h1>Get a quote.</h1>
+        <p id="reset-note" hidden>{enquiry.resetNote}</p>
+        <div class="buddy">
+          {
+            ['happy', 'satisfied', 'confused', 'guilty'].map((m, i) => (
+              <div hidden={i !== 0} data-mood={m}>
+                <Art name={m} play class="cut" />
+              </div>
+            ))
+          }
+        </div>
+        {
+          !connected && (
+            <p class="notice">
+              <>
+                <strong>Development preview</strong>
+                <br />
+              </>
+              {enquiry.preview}
+            </p>
+          )
+        }
+      </aside>
+      <div class="paper">
+        <noscript>Enable JavaScript to use this form.</noscript>
+        <form id="quote" method="post" novalidate>
+          <p class="label" id="progress">Step 1 of 6</p><progress
+            value="1"
+            max="6"
+            aria-labelledby="progress"></progress>
+          <p role="status" id="coverage"></p><div id="steps">
+            {
+              titles.map((title, i) => (
+                <div class="stage" hidden={i !== 0}>
+                  <h2 tabindex="-1">{title}</h2>
+                  {i === 0 && (
+                    <>
+                      <label>
+                        UK postcode
+                        <input
+                          name="postcode"
+                          maxlength="12"
+                          autocomplete="postal-code"
+                          autocapitalize="characters"
+                          placeholder="e.g. SW1A 1AA"
+                          required
+                        />
+                      </label>
+                      <p>{enquiry.location}</p>
+                    </>
+                  )}
+                  {i === 1 && (
+                    <>
+                      <Count />
+                      <label>
+                        Dog names (optional)
+                        <input
+                          name="names"
+                          maxlength="150"
+                          autocomplete="off"
+                          placeholder="Biscuit, Pip…"
+                        />
+                      </label>
+                    </>
+                  )}
+                  {i === 2 && (
+                    <>
+                      <Options name="garden" title="Garden size" items={gardens} hints />
+                      <label>
+                        How can we get into the garden?
+                        <input name="access" maxlength="160" placeholder="e.g. Side gate" required />
+                      </label>
+                      <small>Please leave out keys, codes and other private details.</small>
+                      <Options
+                        name="bin"
+                        title="Is a suitable bin available?"
+                        items={choices(['Yes', 'No', 'Not sure'])}
+                      />
+                      <small>
+                        {binCopy} If you’re unsure or don’t have one, we’ll need to discuss this first.
+                      </small>
+                      <label>
+                        What’s on the lawn now?
+                        <select name="load">
+                          {workload.loads.map((l) => (
+                            <option value={l.id}>{l.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Layout and access
+                        <select name="layout">
+                          {workload.layouts.map((l) => (
+                            <option value={l.id}>{l.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Extra garden notes (optional)
+                        <textarea
+                          name="condition"
+                          rows="2"
+                          maxlength="500"
+                          placeholder="When was it last cleared?"
+                        />
+                      </label>
+                      <small>{enquiry.condition}</small>
+                    </>
+                  )}
+                  {i === 3 && (
+                    <Options
+                      name="service"
+                      title="Visit frequency"
+                      items={[...frequencies, { id: 'unsure', name: 'Not sure yet' }]}
+                    />
+                  )}
+                  {i === 4 && (
+                    <>
+                      <label>
+                        Full name
+                        <input name="customer" autocomplete="name" maxlength="100" required />
+                      </label>
+                      <label>
+                        Email address
+                        <input
+                          type="email"
+                          name="email"
+                          autocomplete="email"
+                          maxlength="254"
+                          required
+                        />
+                      </label>
+                      <label>
+                        Telephone number
+                        <input type="tel" name="tel" autocomplete="tel" maxlength="25" required />
+                      </label>
+                      <Options
+                        name="preferred"
+                        title="Preferred contact method"
+                        items={choices(['Email', 'Telephone'])}
+                      />
+                      <label>
+                        Anything else? (optional)
+                        <textarea rows="3" maxlength="1000" name="extra" />
+                      </label>
+                    </>
+                  )}
+                  {i === 5 && (
+                    <>
+                      <div id="review" />
+                      <p>
+                        {enquiry.followUp} Read our{' '}
+                        <a href="/privacy" target="_blank" rel="noopener">
+                          privacy notice
+                        </a>{' '}
+                        before submitting.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ))
+            }
+            <div class="stage" hidden>
+              <h2 tabindex="-1">On the wish list?</h2><p>
+                Leave your email to hear about future coverage in your postcode district.
+              </p>
+              {
+                connected && (
+                  <>
+                    <>
+                      <label>
+                        Email address
+                        <input
+                          name="interest"
+                          type="email"
+                          autocomplete="email"
+                          required
+                          maxlength="254"
+                        />
+                      </label>
+                      <p>
+                        We’ll use your email and postcode for coverage updates. Read our{' '}
+                        <a href="/privacy" target="_blank" rel="noopener">
+                          privacy notice
+                        </a>
+                        .
+                      </p>
+                    </>
+                  </>
+                )
+              }
+            </div>
+          </div>
+
+          <label hidden aria-hidden="true"
+            >Leave empty<input name="website" tabindex="-1" autocomplete="off" /></label
+          >
+          <div id="error" role="alert"></div>
+          <p id="offline" hidden>
+            Online requests are unavailable in this preview. Nothing has been sent.
+          </p>
+          <div class="actions">
+            <button type="button" id="back" class="line" hidden>Back</button>
+            <button type="submit" class="btn" id="next" disabled><span>Continue</span><Arrow /></button>
+          </div>
+        </form>
+        <div id="received" tabindex="-1" hidden>
+          <Art name="satisfied" /><h2>Request received.</h2><p>
+            {enquiry.thanks}
+          </p><a href="/" class="line">Back home <Arrow /></a>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+<script>
+  import '../scripts/quote';
+</script>
+<style>
+  section {
+    display: grid;
+    grid-template-columns: 34% minmax(0, 1fr);
+    gap: 7%;
+    align-items: start;
+    max-width: 1230px;
+  }
+  h1 {
+    font-size: clamp(62px, 7.4vw, 115px);
+  }
+  .buddy {
+    width: 63%;
+    margin: 2em 0;
+    transform: rotate(-10deg);
+  }
+  .notice {
+    font-size: max(16px, 0.9em);
+  }
+  .paper {
+    background: var(--cream);
+    color: var(--ink);
+    padding: clamp(24px, 3.8vw, 60px);
+    border: var(--border);
+    box-shadow: var(--shadow);
+    border-radius: 16px;
+  }
+  form {
+    scroll-margin-top: 32px;
+  }
+  .label {
+    margin: 0;
+  }
+  progress {
+    display: block;
+    appearance: none;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    overflow: hidden;
+    width: 100%;
+    height: 14px;
+    margin: 0.65em 0 1.6em;
+    background: white;
+    accent-color: var(--blue);
+  }
+  progress::-webkit-progress-bar {
+    background: white;
+  }
+  progress::-webkit-progress-value {
+    background: var(--blue);
+  }
+  progress::-moz-progress-bar {
+    background: var(--blue);
+  }
+  .stage {
+    display: grid;
+    gap: 1.15em;
+  }
+  .stage p {
+    margin: 0;
+  }
+  .stage small {
+    margin-top: -0.8em;
+  }
+  h2 {
+    font-size: clamp(36px, 4vw, 65px);
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  .actions {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    margin-top: 1.7em;
+  }
+  #next {
+    margin-left: auto;
+  }
+  #back {
+    min-width: 44px;
+  }
+  #error {
+    color: var(--error);
+    font-weight: bold;
+  }
+  #error:empty {
+    display: none;
+  }
+  #error:not(:empty) {
+    margin-top: 1em;
+  }
+  #coverage:not(:empty) {
+    border-left: 5px solid var(--blue);
+    padding-left: 0.75em;
+    font-weight: 700;
+  }
+  #offline {
+    font-weight: 700;
+  }
+  #review :global(section) {
+    padding: 0.65em 0;
+    border-bottom: 2px solid;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+  #review :global(button) {
+    float: right;
+    margin-left: 0.5em;
+    min-height: 44px;
+    min-width: 44px;
+    font-weight: bold;
+    text-decoration: underline;
+  }
+  #received :global(.art) {
+    width: 150px;
+    margin-bottom: 1.5em;
+  }
+  @media (max-width: 760px) {
+    section {
+      display: block;
+      padding-top: 28px;
+    }
+    aside {
+      position: relative;
+      margin-bottom: 26px;
+    }
+    h1 {
+      font-size: clamp(37px, 10vw, 65px);
+      padding-block: 0.3em;
+    }
+    .buddy {
+      position: absolute;
+      width: 17%;
+      right: 1%;
+      top: -6px;
+      margin: 0;
+    }
+    .notice {
+      margin: 12px 0 0;
+      font-size: 15px;
+    }
+    .paper {
+      padding: 24px 17px;
+    }
+    #next {
+      padding: 0.85em 1em;
+      gap: 0.5em;
+    }
+    .actions {
+      gap: 10px;
+    }
+    #next:disabled svg {
+      display: none;
+    }
+  }
+</style>

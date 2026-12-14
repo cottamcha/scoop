@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
+import Arrow from '../components/Arrow.astro';
+---
+
+<Base
+  ><div class="pink">
+    <section class="wrap pad split">
+      <div>
+        <span class="label">Error 404</span><h1>Gone walkies.</h1><p>
+          We’ve sniffed around but we can’t find that page.
+        </p><a href="/" class="btn blue">Back home <Arrow /></a>
+      </div><Art name="confused" class="cut" play />
+    </section>
+  </div></Base
+>
+<style>
+  .wrap :global(.art) {
+    width: 72%;
+    margin: auto;
+    transform: rotate(15deg);
+  }
+</style>

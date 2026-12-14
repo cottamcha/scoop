@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
+import Arrow from '../components/Arrow.astro';
+import { business as b } from '../config/business';
+import { features } from '../config/features';
+const links = [
+  ['Email', b.email, 'mailto:' + b.email],
+  ['Telephone', b.telephone, 'tel:' + b.telephone.replace(/\s/g, '')],
+  ['WhatsApp', features.whatsapp ? b.whatsapp : '', 'https://wa.me/' + b.whatsapp.replace(/\D/g, '')],
+].filter((l) => l[1]);
+---
+
+<Base>
+  <section class="pink">
+    <div class="wrap pad split">
+      <div><span class="label">Contact</span><h1>Give us a shout.</h1></div><Art
+        name="happy"
+        play
+        class="cut"
+      />
+    </div>
+  </section>
+  <section class="wrap pad split align">
+    <div>
+      {
+        links.length === 0 ? (
+          <>
+            <>
+              <h2>Getting ready</h2>
+              <p>
+                Direct contact details aren’t available yet. You can still read our answers to common
+                questions.
+              </p>
+              <a class="line" href="/faqs">
+                Browse FAQs <Arrow />
+              </a>
+            </>
+          </>
+        ) : (
+          links.map(([label, value, url]) => (
+            <a class="channel" data-contact href={url}>
+              <span class="label">{label}</span>
+              {value} <Arrow angle={-40} />
+            </a>
+          ))
+        )
+      }
+      {b.hours && <p>{b.hours}</p>}
+    </div>
+    <div>
+      <h2>After a price?</h2><p>Tell us a little about your garden and the dogs who use it.</p><a
+        class="btn blue"
+        href="/get-a-quote">Get a quote <Arrow /></a
+      >
+    </div>
+  </section>
+</Base>
+<style>
+  .pink :global(.art) {
+    width: 50%;
+    margin: auto;
+    transform: rotate(12deg);
+  }
+  .channel {
+    display: block;
+    padding: 1.2em 0;
+    border-block-start: var(--border);
+    font-weight: bold;
+    overflow-wrap: anywhere;
+  }
+  .channel :global(.arrow) {
+    display: inline-block;
+  }
+  @media (max-width: 760px) {
+    .pink :global(.art) {
+      width: 110px;
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .pink .wrap {
+      grid-template-columns: 1fr 25%;
+      gap: 10px;
+    }
+    .pink :global(.art) {
+      width: 100%;
+    }
+    h1 {
+      font-size: 12vw;
+    }
+  }
+</style>

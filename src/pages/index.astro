@@ -1,0 +1,231 @@
+---
+import Preview from '../components/Preview.astro';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Arrow from '../components/Arrow.astro';
+import Art from '../components/Art.astro';
+import Check from '../components/Check.astro';
+import Garden from '../components/Garden.astro';
+import Questions from '../components/Questions.astro';
+import { home } from '../content/home';
+import { features as f } from '../config/features';
+import { frequencies, scoops, binCopy } from '../config/services';
+import { reviews } from '../config/business';
+import { pricing } from '../config/pricing';
+import { assess, pounds } from '../utils/pricing';
+---
+
+<Base>
+  <Hero />
+
+  <section class="wrap pad split intro">
+    <div>
+      <h2>{home.title.map((t) => <span>{t}</span>)}</h2><p class="lead">{home.explanation}</p><p>
+        {binCopy}
+      </p>
+      <a href="/how-it-works" class="line">How it works <Arrow /></a>
+    </div>
+    <div class="tickets">
+      {
+        scoops.map((s) => (
+          <a class:list={[s.colour, 'ticket']} href={s.link}>
+            <>
+              <Art name={s.art} />
+              <div>
+                <>
+                  <h3>{s.name}</h3>
+                  <p>{s.detail}</p>
+                </>
+              </div>
+              <Arrow angle={-42} />
+            </>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+  <section class="yellow band">
+    <div class="wrap pad split">
+      <Garden /><div>
+        <h2>{home.benefit}</h2><p class="lead">{home.body}</p><a href="/services" class="line"
+          >Explore services <Arrow /></a
+        >
+      </div>
+    </div>
+  </section>
+  <section class="wrap pad split">
+    <div>
+      <h2>{home.frequency}</h2><p>{home.prices}</p>{
+        f.pricing && (
+          <a class="btn blue" href="/pricing">
+            Explore pricing <Arrow />
+          </a>
+        )
+      }
+    </div>
+    <div>
+      {
+        frequencies.map((s) => {
+          const base = assess({
+            dogs: 1,
+            service: s.id,
+            garden: 'small',
+            load: 'clear',
+            layout: 'simple',
+          });
+          const amount = f.pricing ? (base.maintenance ?? base.oneOff) : null;
+          return (
+            <a class="freq" href={'/services#' + s.id}>
+              <>
+                <Art name={s.art} />
+                <span>
+                  {s.name}
+                  {amount !== null && (
+                    <small>
+                      {pricing.mode === 'demo' ? 'Demo only · ' : ''}
+                      {pounds(amount)}{' '}
+                      {s.id === 'once' ? 'for a recent build-up' : 'per maintenance visit'} · one dog,
+                      small garden
+                    </small>
+                  )}
+                </span>
+                <Arrow angle={-40} />
+              </>
+            </a>
+          );
+        })
+      }
+    </div>
+  </section>
+  {f.calculator && <Preview />}
+  {
+    f.coverage && (
+      <section class="orange band">
+        <div class="wrap pad split">
+          <>
+            <h2>{home.area}</h2>
+            <Check />
+          </>
+        </div>
+      </section>
+    )
+  }
+  {
+    f.reviews && reviews.length > 0 && (
+      <section class="wrap pad">
+        <h2>From our customers</h2>
+        {reviews.map((r) => (
+          <blockquote>
+            {r.quote}
+            <cite>{r.author}</cite>
+          </blockquote>
+        ))}
+      </section>
+    )
+  }
+  <section class="wrap pad split align">
+    <div><h2>{home.faq}</h2><a class="line" href="/faqs">All FAQs <Arrow /></a></div><Questions
+      limit={5}
+    />
+  </section>
+</Base>
+<style>
+  .intro h2 span {
+    display: block;
+    white-space: nowrap;
+  }
+  .intro h2 {
+    font-size: min(6.45vw, 104px);
+    line-height: 0.94;
+  }
+  .intro h2 span:last-child {
+    color: var(--blue);
+  }
+  .tickets {
+    padding: 1em 0;
+  }
+  .ticket {
+    position: relative;
+    display: grid;
+    grid-template-columns: 19% 1fr 6%;
+    gap: 4%;
+    align-items: center;
+    padding: 1.35em 1.1em;
+    border: var(--border);
+    box-shadow: var(--shadow);
+    transform: rotate(2deg);
+    transition: transform var(--press);
+  }
+  .ticket:nth-child(2) {
+    transform: rotate(-3deg) translateX(-3%);
+    z-index: 1;
+  }
+  .ticket:last-child {
+    transform: rotate(1deg) translateX(1%);
+  }
+  .ticket h3 {
+    font-size: clamp(24px, 2.42vw, 39px);
+  }
+  .ticket p {
+    margin: 0.45em 0 0;
+    font-size: max(16px, 0.86em);
+    line-height: 1.35;
+  }
+  .ticket:is(:hover, :focus-visible) {
+    z-index: 2;
+    transform: rotate(0) translateY(-5px);
+  }
+  .ticket:active {
+    box-shadow: none;
+    transform: translate(3px, 4px);
+  }
+  @media (max-width: 760px) {
+    .intro h2 {
+      font-size: min(13vw, 78px);
+    }
+    .ticket {
+      padding: 1.2em 0.75em;
+      grid-template-columns: 16% 1fr;
+      gap: 5%;
+    }
+    .ticket :global(.arrow) {
+      display: none;
+    }
+    .ticket h3 {
+      font-size: clamp(22px, 6.45vw, 32px);
+    }
+    .ticket:nth-child(2) {
+      transform: rotate(-2deg);
+    }
+    .ticket:last-child {
+      transform: rotate(1deg);
+    }
+  }
+  .freq {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.43em 0;
+    border-top: var(--border);
+    font: 800 clamp(30px, 3vw, 48px)/1 var(--display);
+    letter-spacing: -0.05em;
+  }
+  .freq:hover {
+    color: var(--blue);
+  }
+  .freq:last-child {
+    border-bottom: var(--border);
+  }
+  .freq small {
+    display: block;
+    font: 600 16px var(--body);
+    letter-spacing: 0;
+  }
+  .freq :global(.art) {
+    width: 1.6em;
+    flex-shrink: 0;
+  }
+  .freq :global(.arrow) {
+    margin-left: auto;
+  }
+</style>
