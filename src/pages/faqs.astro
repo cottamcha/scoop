@@ -2,63 +2,434 @@
 import Base from '../layouts/Base.astro';
 import Art from '../components/Art.astro';
 import Questions from '../components/Questions.astro';
-import { faqs } from '../content/faqs';
+import { directory, faqs, shortcuts } from '../content/faqs';
 ---
 
 <Base>
-  <section class="wrap pad split align">
-    <div>
-      <span class="label">FAQs</span><h1>Any questions?</h1>
-      <Art name="confused" play />
-      <p>Still wondering? <a href="/contact">Get in touch</a></p>
+  <section class="desk yellow">
+    <div class="wrap centre">
+      <div class="headline">
+        <Art name="puzzled" class="cut" play />
+        <h1><span>The Scoop</span> <em>on</em> <strong>Scoop.</strong></h1>
+      </div>
+      <p>
+        Everything you wanted to know about getting your garden scooped. And probably a few things you
+        didn’t.
+      </p>
+      <div role="search" hidden data-enhance>
+        <label class="search">
+          <svg
+            viewBox="0 0 36 36"
+            width="34"
+            height="34"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4"
+            aria-hidden="true"
+            ><circle cx="14" cy="14" r="11"></circle><path d="M22 22L32 32" stroke-linecap="round"
+            ></path></svg
+          >
+          <input
+            aria-label="Search questions"
+            id="find"
+            type="search"
+            placeholder="Ask about dogs, gardens, visits…"
+            autocomplete="off"
+            maxlength="100"
+            aria-controls="answers"
+          />
+        </label>
+        <button id="clear-search" hidden aria-label="Clear search">Clear</button>
+      </div>
+      <div class="quick">
+        Quick links {
+          shortcuts.map(([id, label]) => (
+            <a href={'#' + id} data-jump>
+              {label}
+            </a>
+          ))
+        }
+      </div>
     </div>
-    <div>
-      <label
-        >Search questions<input id="find" type="search" placeholder="Try “bin” or “garden”" /></label
-      >
-      <label
-        >Topic<select id="topic"
-          ><option value="">All topics</option>{
-            [...new Set(faqs.map((f) => f[0]))].map((t) => <option>{t}</option>)
-          }</select
-        ></label
-      >
-      <p role="status" id="matches"></p><Questions />
+  </section>
+  <section class="wrap directory">
+    <aside hidden data-enhance>
+      <span class="label" id="topics-label">Browse by topic</span>
+      <div class="topics" role="group" aria-labelledby="topics-label">
+        {
+          [{ id: '', label: 'All topics', items: faqs }, ...directory].map(({ id, label, items }) => (
+            <button data-filter={id} aria-pressed={id === ''} aria-controls="answers">
+              {label}
+              <span>{items.length}</span>
+            </button>
+          ))
+        }
+      </div>
+    </aside>
+    <div id="answers">
+      <div class="results" hidden data-enhance>
+        <span id="matches" role="status"></span><button id="reset" class="text-link" hidden
+          >Reset filters</button>
+      </div>
+      <div id="empty" hidden>
+        <Art name="detective" class="cut" />
+        <h2>No luck sniffing that out.</h2>
+        <p>Try a shorter search, like “gate” or “bin”, or browse all the questions.</p>
+        <button id="try-again" class="btn blue">Show all questions</button>
+        <p>Still stuck? <a href="/contact">Get in touch</a></p>
+      </div>
+      {
+        directory.map(({ id, label, items }, i) => (
+          <section data-group={id} data-name={label}>
+            <h2>
+              <span aria-hidden="true">0{i + 1}</span>
+              {label}
+            </h2>
+            <Questions items={items} />
+          </section>
+        ))
+      }
+      <a class="line" href="#main">Back to the top ↑</a>
     </div>
   </section>
 </Base>
 <script>
-  const find = document.querySelector<HTMLInputElement>('#find')!,
-    topic = document.querySelector<HTMLSelectElement>('#topic')!;
-  function filter() {
-    let count = 0;
-    document.querySelectorAll('details').forEach((d) => {
-      d.hidden = !!(
-        (topic.value && topic.value !== d.dataset.topic) ||
-        !d.textContent?.toLowerCase().includes(find.value.trim().toLowerCase())
-      );
-      if (!d.hidden) count++;
-    });
-    document.querySelector('#matches')!.textContent = count
-      ? count + ' ' + (count === 1 ? 'answer' : 'answers')
-      : 'No matches. Try another word or choose all topics.';
-  }
-  find.oninput = topic.onchange = filter;
+  import '../scripts/faq';
 </script>
 <style>
+  .desk {
+    border-bottom: var(--border);
+    padding: clamp(40px, 4.6vw, 78px) 0 clamp(22px, 2.2vw, 40px);
+  }
+  .headline {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .headline :global(.art) {
+    position: absolute;
+    left: 0;
+    width: 15%;
+    top: 7%;
+    transform: rotate(-10deg);
+  }
   h1 {
-    font-size: clamp(51px, 8vw, 125px);
+    font-size: min(6.6vw, 107px);
+    letter-spacing: -0.06em;
+    line-height: 1.05;
   }
-  .wrap :global(.art) {
-    width: 40%;
-    transform: rotate(-15deg);
-    margin-top: 45px;
+  em {
+    display: inline-block;
+    padding: 0 0.24em 0.08em;
+    font-size: 0.62em;
+    letter-spacing: -0.07em;
+    background: var(--pink);
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    transform: rotate(-12deg) translateY(-0.13em);
+    font-style: normal;
+    box-shadow: 2px 3px var(--ink);
   }
-  label {
-    margin-bottom: 1em;
+  strong {
+    color: var(--print-blue);
+    font-weight: inherit;
   }
-  @media (max-width: 760px) {
-    .wrap :global(.art) {
+  .desk p {
+    font-size: clamp(17px, 1.45vw, 24px);
+    max-width: min(48ch, 60%);
+    margin-block: 0.8em 1.4em;
+    line-height: 1.34;
+    text-wrap: balance;
+  }
+  [role='search'] {
+    margin: auto;
+    max-width: min(790px, 66%);
+    position: relative;
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    padding-left: 1.1em;
+    border: 3px solid;
+    border-radius: 18px;
+    box-shadow: 5px 6px var(--ink);
+    transition:
+      transform var(--press),
+      box-shadow var(--press);
+    gap: 0.8em;
+  }
+  .search:focus-within {
+    box-shadow: 5px 6px var(--print-blue);
+    transform: translateY(-2px);
+  }
+  .search svg {
+    flex: none;
+    color: var(--print-blue);
+  }
+  #find {
+    margin: 0;
+    background: none;
+    border: none;
+    padding: 1em 3.1em 1em 0;
+    font: 700 clamp(18px, 1.65vw, 28px) var(--body);
+    outline: none;
+    box-shadow: none;
+  }
+  #find::placeholder {
+    color: #585858;
+    opacity: 1;
+  }
+  #find::-webkit-search-cancel-button {
+    display: none;
+  }
+  #clear-search {
+    position: absolute;
+    right: 0.6em;
+    top: calc(50% - 23px);
+    min-height: 44px;
+    padding: 0 0.5em;
+    font-size: 16px;
+    text-decoration: underline;
+  }
+  .quick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 1em;
+    font-size: clamp(15px, 1.15vw, 19px);
+    margin-top: 1.15em;
+  }
+  .quick a,
+  .results button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    font-weight: 800;
+  }
+  .quick a:hover {
+    color: var(--print-blue);
+  }
+  .directory:not(:has(aside:not([hidden]))) {
+    display: block;
+    max-width: 900px;
+  }
+  .directory {
+    padding-block: clamp(30px, 4vw, 72px);
+    display: grid;
+    grid-template-columns: minmax(265px, 28%) minmax(0, 1fr);
+    gap: 7%;
+    align-items: start;
+    max-width: 1260px;
+  }
+  aside {
+    position: sticky;
+    top: 1em;
+  }
+  .label {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    margin-bottom: 0.6em;
+  }
+  .topics {
+    display: grid;
+    gap: 0.35em;
+  }
+  .topics button {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    justify-content: space-between;
+    gap: 0.4em;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-size: clamp(16px, 1.32vw, 21px);
+    padding: 0.52em 0.7em;
+    min-height: 46px;
+    border: 2px solid transparent;
+    border-radius: 9px;
+    transition:
+      transform var(--press),
+      background var(--press);
+  }
+  .topics span {
+    font: 700 0.85em var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .topics button:hover {
+    background: var(--yellow);
+  }
+  .topics button[aria-pressed='true'] {
+    background: var(--blue);
+    border-color: var(--ink);
+    color: white;
+    box-shadow: 3px 3px var(--ink);
+  }
+  .topics button:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+  .results {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1em;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .results button {
+    flex: none;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: clamp(32px, 3.1vw, 54px);
+    margin-block: 0.26em 0.65em;
+  }
+  h2 span {
+    font: 800 0.52em/1 var(--mono);
+    letter-spacing: 0;
+    background: var(--pink);
+    border: 2px solid var(--ink);
+    padding: 0.35em 0.5em;
+    transform: rotate(-5deg);
+  }
+  [data-group]:nth-child(even) h2 span {
+    background: var(--yellow);
+    transform: rotate(4deg);
+  }
+  [data-group] {
+    margin-bottom: clamp(44px, 4.5vw, 75px);
+  }
+  #empty {
+    padding: 2em 0;
+  }
+  #empty :global(.art) {
+    width: 26%;
+    float: right;
+    margin-left: 1em;
+  }
+  #empty h2 {
+    display: block;
+  }
+  #empty p:last-child {
+    margin-top: 2em;
+  }
+  @media (max-height: 630px) {
+    aside {
+      position: static;
+    }
+  }
+  @media (max-width: 850px) {
+    .directory {
+      display: block;
+      padding-top: 20px;
+    }
+    aside {
+      position: static;
+      margin-bottom: 1.25em;
+    }
+    .label {
+      margin: 0;
+    }
+    .topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .topics button {
+      font-size: 15px;
+      line-height: 1.14;
+      min-height: 44px;
+      border: 2px solid;
+      padding: 0.55em 0.7em;
+    }
+    .topics span {
+      display: none;
+    }
+    .desk p {
+      max-width: 72%;
+    }
+    [role='search'] {
+      max-width: 88%;
+    }
+  }
+  @media (max-width: 620px) {
+    .headline {
+      display: block;
+      text-align: left;
+    }
+    h1 {
+      font-size: 12.8vw;
+      line-height: 0.97;
+    }
+    h1 span {
+      display: block;
+    }
+    strong {
+      display: inline;
+    }
+    em {
+      font-size: 0.52em;
+      border-width: 2px;
+    }
+    .headline :global(.art) {
+      width: 29%;
+      left: auto;
+      right: 1%;
+      top: -9%;
+      transform: rotate(8deg);
+    }
+    .desk p {
+      max-width: none;
+      text-align: left;
+      text-wrap: pretty;
+    }
+    [role='search'] {
+      max-width: none;
+    }
+    .search {
+      padding-left: 0.65em;
+      gap: 0.55em;
+      border-radius: 12px;
+    }
+    .search svg {
+      width: 23px;
+    }
+    #find {
+      font-size: 16px;
+      padding-right: 3.7em;
+    }
+    #find:placeholder-shown {
+      padding-right: 0.2em;
+    }
+    .quick {
+      font-size: 14px;
+      gap: 0 0.8em;
+    }
+    .topics button {
+      font-size: 14px;
+      padding-inline: 0.57em;
+    }
+    .results {
+      font-size: 14px;
+    }
+    h2 {
+      font-size: clamp(27px, 7.3vw, 39px);
+    }
+  }
+  @media (max-width: 360px) {
+    .quick {
+      font-size: 13px;
+      gap: 0 0.55em;
+    }
+    .search svg {
       display: none;
     }
   }

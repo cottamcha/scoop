@@ -4,21 +4,46 @@ import Art from '../components/Art.astro';
 import Arrow from '../components/Arrow.astro';
 ---
 
-<Base
-  ><div class="pink">
-    <section class="wrap pad split">
-      <div>
-        <span class="label">Error 404</span><h1>Gone walkies.</h1><p>
-          We’ve sniffed around but we can’t find that page.
-        </p><a href="/" class="btn blue">Back home <Arrow /></a>
-      </div><Art name="confused" class="cut" play />
-    </section>
-  </div></Base
->
+<Base>
+  <section class="lime centre">
+    <div class="wrap">
+      <div class="code display" aria-label="Error 404">4<Art name="detective" play />4</div>
+      <h1>Someone’s buried this page.</h1>
+      <p>We’ve had a good sniff around. Try the homepage or <a href="/faqs">search our FAQs</a>.</p>
+      <a href="/" class="btn blue">Back home <Arrow /></a>
+    </div>
+  </section>
+</Base>
 <style>
-  .wrap :global(.art) {
-    width: 72%;
-    margin: auto;
-    transform: rotate(15deg);
+  .wrap {
+    padding-block: clamp(56px, 5vw, 82px);
+  }
+  .code {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: min(26vw, 330px);
+    color: var(--print-blue);
+    line-height: 0.85;
+    gap: 0.04em;
+  }
+  .code :global(.art) {
+    width: 1em;
+    transform: rotate(7deg);
+  }
+  h1 {
+    font-size: clamp(46px, 6.4vw, 104px);
+    margin-top: 0.5em;
+  }
+  p {
+    margin-bottom: 1.8em;
+  }
+  @media (max-width: 550px) {
+    .code {
+      font-size: 35vw;
+    }
+    h1 {
+      font-size: 11.8vw;
+    }
   }
 </style>

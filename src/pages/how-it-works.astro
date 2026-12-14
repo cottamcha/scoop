@@ -5,6 +5,7 @@ import Burst from '../components/Burst.astro';
 import Check from '../components/Check.astro';
 import Lawn from '../components/Lawn.astro';
 import Arrow from '../components/Arrow.astro';
+import { regular } from '../config/services';
 import { visit as v } from '../content/visit';
 import { features } from '../config/features';
 ---
@@ -62,12 +63,28 @@ import { features } from '../config/features';
       </div>
     </div>
   </section>
-  <section class="wrap pad split">
-    <div><span class="label">05 / Next time</span><h2>{v.repeat}</h2></div><div>
-      <p class="lead">{v.regular}</p><a class="line" href={features.pricing ? '/pricing' : '/services'}
-        >{features.pricing ? 'Explore pricing' : 'See visit options'} <Arrow /></a>
-    </div>
-  </section>
+  {
+    regular.length > 0 && (
+      <section class="wrap pad split">
+        <>
+          <div>
+            <>
+              <span class="label">05 / Next time</span>
+              <h2>{v.repeat}</h2>
+            </>
+          </div>
+          <div>
+            <>
+              <p class="lead">{v.regular}</p>
+              <a class="line" href={features.pricing ? '/pricing' : '/services'}>
+                {features.pricing ? 'Explore pricing' : 'See visit options'} <Arrow />
+              </a>
+            </>
+          </div>
+        </>
+      </section>
+    )
+  }
 </Base>
 <style>
   .poster .wrap {

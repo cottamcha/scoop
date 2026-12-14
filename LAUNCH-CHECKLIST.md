@@ -9,9 +9,17 @@ This file is the central list of missing business details and launch decisions. 
 - [ ] Confirm weekly, fortnightly, one-off and multi-dog offerings. Review wording about garden access, bins and how visits are arranged.
 - [ ] Add actual towns, villages, exact postcode districts, status and local copy. Test district boundaries and partial coverage.
 - [ ] Decide whether to keep enquiry-only pricing or enter verified rates and rules in pence. Never release demo mode.
-- [ ] Replace the founder placeholder with genuine details and a photo cleared for publication. Review the story, local values and Biscuit’s name.
+- [ ] Supply genuine founder details and a cleared photo if wanted. The founder section stays hidden without the story. Review the story, local values and Biscuit’s name.
 - [ ] Approve or replace the two AI-generated dog images, social graphic, logo and icon. Confirm asset rights and alt text.
-- [ ] Review calculator assumptions, free quote wording and every FAQ. Keep reviews, social links and blog content off until approved.
+- [ ] Review calculator assumptions, quote wording and every FAQ. Keep reviews, social links and blog content off until approved.
+
+## Help and contact
+
+- [ ] Confirm the local coverage summary and the public contact channels. Verify telephone, email, WhatsApp, opening hours and social links on a phone.
+- [ ] Review FAQs on surfaces, weather, dogs, locked or unsafe access, suitable bins, missed visits, complaints and any cleaning guarantees. Confirm payment, notice, cancellation and rearrangement terms before adding specifics.
+- [ ] Decide who handles each message type. Test /contact#booking and /contact#change, conditional fields, limits, validation and privacy copy.
+- [ ] Add kind=contact to the same-origin enquiry handler described in CONTENT-GUIDE.md. Test storage, duplicate requests, incomplete receipts, retry, failure and routing. Keep PUBLIC_CONTACT_MESSAGES=false until approved. Enabling it requires PUBLIC_ENQUIRIES=true and PUBLIC_ENQUIRY_PATH, which also enable quotes and interest. Rebuild after changing flags.
+- [ ] Verify that no preview messaging, sample contact details or test endpoints remain in a live release. Confirm actual receipt at the destination before inviting customers.
 
 ## Commercial and calculator decisions
 

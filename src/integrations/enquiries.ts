@@ -2,8 +2,10 @@ import { features } from '../config/features';
 const endpoint = import.meta.env.PUBLIC_ENQUIRY_PATH || '';
 export const connected =
   features.onlineEnquiries && /^\/[a-z0-9_-]+(?:\/[a-z0-9_-]+)*$/i.test(endpoint);
-export async function submit(data: FormData, key: string, kind: 'interest' | 'quote') {
-  if (!connected || data.get('website')) throw new Error('Unavailable');
+export const contactConnected = connected && features.contactMessages;
+export async function submit(data: FormData, key: string, kind: 'interest' | 'quote' | 'contact') {
+  if (!connected || (kind === 'contact' && !contactConnected) || data.get('website'))
+    throw new Error('Unavailable');
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },

@@ -3,13 +3,14 @@ import '@fontsource-variable/bricolage-grotesque/standard.css';
 import '@fontsource-variable/dm-sans';
 import '@fontsource/archivo-black/latin-400.css';
 import '../styles/global.css';
-import { business as b } from '../config/business';
+import { business as b, channels } from '../config/business';
 import { pages, mainNav, moreNav, enabled, type Route } from '../config/pages';
 import { legal } from '../content/legal';
 import Arrow from '../components/Arrow.astro';
 import Art from '../components/Art.astro';
 import display from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2?url';
-import { home } from '../content/home';
+import { closings } from '../content/closing';
+import Closing from '../components/Closing.astro';
 import { published, type Article } from '../content/articles';
 interface Props {
   article?: Article;
@@ -19,6 +20,7 @@ const path = (Astro.url.pathname.replace(/\/$/, '') || '/') as Route;
 const [title, description] = article
   ? [article.title, article.description]
   : pages[path] || pages['/404'];
+const closing = closings[path];
 const canonical = b.site ? new URL(path, b.site).href : undefined;
 const hidden =
   !enabled(path) ||
@@ -119,40 +121,31 @@ const fullTitle = title + ' | ' + b.name;
           </section>
         )
       }
-      {
-        ![
-          '/get-a-quote',
-          '/404',
-          '/privacy',
-          '/terms',
-          '/poo-calculator',
-          '/pricing',
-          '/contact',
-        ].includes(path) && (
-          <section class="closing blue">
-            <div class="wrap">
-              <>
-                <Art name={path === '/about' || path === '/services' ? 'ball' : 'satisfied'} play />
-                <h2>{home.final}</h2>
-                <a class="btn" href="/get-a-quote">
-                  Get a quote <Arrow angle={-40} />
-                </a>
-              </>
-            </div>
-          </section>
-        )
-      }
+      {enabled(path) && closing && <Closing item={closing} />}
     </main>
     <footer class="ink">
       <div class="wrap">
         <div class="footnav">
-          <p>{b.description}</p><div>
+          <div class="foot-copy">
+            <p>{b.description}</p>{b.areaSummary.trim() && <a href="/areas">{b.areaSummary}</a>}
+            {
+              channels.map((c) => (
+                <a href={c.href} data-contact>
+                  {c.value}
+                </a>
+              ))
+            }
+            {b.hours.trim() && <p>{b.hours}</p>}
+          </div>
+          <div>
+            <span class="label">Garden visits</span>
             {[...mainNav, '/get-a-quote' as Route].map((p) => <a href={p}>{pages[p][0]}</a>)}
           </div>
           <div>
+            <span class="label">More from Scoop</span>
             {moreNav.map((p) => <a href={p}>{pages[p][0]}</a>)}{
               published.map((a) => <a href={`/${a.section}/${a.slug}`}>{a.title}</a>)
-            }{b.social.map((link) => <a href={link.url}>{link.label}</a>)}
+            }
           </div>
         </div>
         <a class="logo big" href="/" aria-label={b.name + ' home'}>{name}<i>.</i></a>

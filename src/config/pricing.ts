@@ -1,3 +1,4 @@
+import { policy } from './services';
 export type Rates = {
   base: Record<string, number>;
   extraDog: number;
@@ -38,7 +39,7 @@ export const workload = {
   rules: [
     [
       'Regular visits',
-      'The maintenance price covers normal build-up between scheduled visits for the dogs, areas and access agreed.',
+      policy.reset + ' The maintenance price reflects the dogs, areas and access agreed.',
     ],
     [
       'First visits and one-offs',

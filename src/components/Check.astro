@@ -5,7 +5,7 @@ import { features } from '../config/features';
 
 {
   features.coverage ? (
-    <form class="checker" novalidate>
+    <form class="checker" method="post" novalidate>
       <div class="entry">
         <label>
           <svg
@@ -25,6 +25,7 @@ import { features } from '../config/features';
           <input
             aria-label="Enter your postcode"
             name="postcode"
+            disabled
             placeholder="Your postcode"
             autocomplete="postal-code"
             autocapitalize="characters"
@@ -57,6 +58,7 @@ import { features } from '../config/features';
       status = form.querySelector<HTMLElement>('.result')!,
       link = form.querySelector('a')!,
       small = form.querySelector('small')!;
+    input.disabled = false;
     status.id = 'area-result-' + i;
     input.setAttribute('aria-describedby', status.id);
     input.oninput = () => {

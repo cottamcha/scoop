@@ -152,7 +152,55 @@ const run =
   place(dog('satisfied'), 48, 3, 0.59, 14) +
   path('M10 77H2m29 27h12m25-2 7 4', 'none', 3) +
   place(ball, 92, 93, 0.21);
+// A little paw wrapped around a prop, shared across the help desk illustrations.
+const grip =
+  path('M8 16C2 13 7 3 12 5Q18 -2 23 6C32 5 34 16 26 21C21 27 5 25 8 16Z', fur, 2.8) +
+  path('M12 6l-1 5m11-5-1 5', 'none', 2);
+const magnifier =
+  path('M83 77l26 23q8 8-2 13-5 3-10-3L74 81Z', blue, 3.5) +
+  disk(68, 63, 24, cream, 4) +
+  disk(68, 63, 19, white, 2.5) +
+  '<ellipse cx="65" cy="63" rx="12" ry="16" stroke="none"/>' +
+  path('M77 53l-13 9 14 3Z', white, 0) +
+  path('M52 59q2-9 12-11', 'none', 3).replace('<path', '<path stroke="' + blue + '"');
+const detective =
+  place(dog('confused'), -1, 14, 0.87, -7) +
+  path('M15 38Q20 6 48 7Q70 7 79 25L99 30Q92 41 68 35Q51 29 15 38Z', lime, 3.4) +
+  path('M42 9Q26 15 28 34M53 9Q66 16 62 33M18 24L71 17M39 9l8-6 6 4', 'none', 2.7) +
+  magnifier +
+  place(grip, 78, 88, 1, -8);
+const listening =
+  place(dog('happy'), -3, 12, 0.89, -9) +
+  path('M83 101C120 115 63 124 71 109C78 99 98 118 116 109', 'none', 3) +
+  path(
+    'M77 17Q90 1 100 13C114 32 113 68 98 92Q88 109 70 95L62 87Q58 83 64 77L77 66Q81 64 86 73Q94 60 90 43Q84 46 80 40L72 27Q69 22 77 17Z',
+    lime,
+    3.5,
+  ) +
+  path('M73 20L87 42M63 79L83 98M98 26l2 7', 'none', 2.6) +
+  place(grip, 80, 43, 1.12, -15) +
+  path('M11 20L4 14M22 13L18 3M33 12l3-7', 'none', 3.5);
+const mail =
+  path('M15 62H105V110H15Z', cream, 3.5) +
+  path('M15 62L60 93 105 62M15 110L51 87M105 110L69 87', 'none', 3) +
+  disk(60, 92, 11, pink, 3) +
+  place(paw, 51, 82, 0.155);
+const post =
+  place(dog('satisfied'), 20, -1, 0.66, 8) +
+  mail +
+  place(grip, 4, 60, 0.9, -24) +
+  place(grip, 84, 58, 0.9, 14);
+const puzzled =
+  place(dog('confused'), -1, 17, 0.85, -10) +
+  path('M76 48C47 28 71 -1 96 6C123 11 125 48 91 52L74 61Z', pink, 3.4) +
+  path('M81 22C83 10 103 12 99 24Q98 27 90 31V33', 'none', 5) +
+  disk(90, 42, 3.3);
 const pieces: Record<string, string> = {
+  detective,
+  listening,
+  post,
+  puzzled,
+
   paw,
   poo,
   ball: place(ball, 0, 0, 1, 33),

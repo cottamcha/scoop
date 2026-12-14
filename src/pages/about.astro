@@ -18,15 +18,20 @@ import { business } from '../config/business';
   </section>
   <section class="blue">
     <div class="wrap pad split align">
-      <div><h2>Why we scoop.</h2><p>{about.why}</p></div><div>
-        {assets.founders && <Image {...assets.founders} width={640} />}<h3>Behind the scoop</h3>{
-          about.founders ? (
-            <p>{about.founders}</p>
-          ) : (
-            <p class="placeholder">Founder story and photo to follow.</p>
-          )
-        }
-      </div>
+      <h2>Why we scoop.</h2><p class="lead">{about.why}</p>
+      {
+        about.founders && (
+          <>
+            <>
+              <div>
+                {assets.founders && <Image {...assets.founders} width={640} />}
+                <h3>Behind the scoop</h3>
+              </div>
+              <p>{about.founders}</p>
+            </>
+          </>
+        )
+      }
     </div>
   </section>
   <section class="wrap pad">
@@ -64,9 +69,8 @@ import { business } from '../config/business';
     margin: auto;
     transform: rotate(-12deg);
   }
-  .placeholder {
-    border: 2px dashed;
-    padding: 1em;
+  .blue p {
+    margin: 0;
   }
   @media (max-width: 760px) {
     .value {

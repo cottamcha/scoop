@@ -16,5 +16,6 @@ const { article } = Astro.props;
     <h1>{article.title}</h1>
     <p class="lead">{article.description}</p>
     {article.paragraphs.map((p) => <p>{p}</p>)}
+    {article.section!=='blog'&&<a class="line" href={'/'+article.section}>{article.section==='areas'?'Check your postcode':'See all services'}</a>}
   </article>
 </Base>

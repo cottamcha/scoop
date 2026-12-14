@@ -1,4 +1,4 @@
-import { binCopy } from '../config/services';
+import { binCopy, policy, cadence, serviceChoice } from '../config/services';
 export const visit = {
   title: ['From poo', 'to phew.'],
   intro: 'One less job between you and the first cuppa of the weekend.',
@@ -7,7 +7,7 @@ export const visit = {
     'Check your postcode',
     'Tell us about your dogs',
     'Describe your garden and any build-up',
-    'Choose a subscription or a one-off clean',
+    'Choose ' + serviceChoice,
   ],
   price: 'We use your answers to work out a price. A quote request doesn’t book a visit.',
   before: 'Before we arrive',
@@ -27,6 +27,5 @@ export const visit = {
   reward:
     'A game of fetch before breakfast. A kickabout with the kids. Or a quiet ten minutes on the back step, just the two of you.',
   repeat: 'Keeping it clean.',
-  regular:
-    'Weekly or fortnightly visits help stop poo piling up. Subscriptions are for the usual build-up between agreed visits. If it’s been a while, tell us what’s there already so we can assess a first clean separately.',
+  regular: 'A ' + cadence + ' visit helps stop poo piling up. ' + policy.reset,
 };

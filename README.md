@@ -1,6 +1,6 @@
 # scoop.
 
-A static Astro website for a UK garden dog waste collection service. The project includes local artwork, a price configurator, a postcode checker, a browser-only calculator and a six-step enquiry form.
+A static Astro website for a UK garden dog waste collection service. The project includes local artwork, a price configurator, a postcode checker, a browser-only calculator, a six-step quote form, a searchable help centre and a separate contact form.
 
 **Preview only.** The default configuration accepts no enquiries, publishes no prices and makes no claims of postcode coverage. There is no third-party tracking. Read [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) before connecting real customers.
 
@@ -34,13 +34,17 @@ On this Windows machine, replace `npm` with `.\run.cmd` for the commands below. 
 | Command | Purpose |
 | --- | --- |
 | `npm run check` | Astro and TypeScript diagnostics |
-| `npm test` | Postcode rules, pricing and calculator unit tests |
+| `npm test` | Postcode rules, pricing, FAQ matching and calculator unit tests |
 | `npm run qa` | Playwright in installed Chrome against the default preview on port 4321 |
 | `npm run qa:connected` | Isolated demo build with synthetic areas and a browser-intercepted test endpoint |
 | `npm run build` | Static HTML, scripts, images and metadata in dist |
 | `npm run preview` | Serve the current build locally |
 
-Run QA with the stock configuration and synthetic data. Set `QA_URL` to the local build preview origin to test that instead. Chrome is the default. To use Playwright Chromium, install it with `npx playwright install chromium` and set `BROWSER_CHANNEL=chromium`. The browser suite saves full pages in `qa/screens/`, a sample certificate in `qa/award.png` and the last run’s issues in `qa/issues.json`. The isolated suite copies project inputs under `.runtime/fixture` and uses port 4367. Neither suite needs a real enquiry destination.
+Run QA with the stock configuration and synthetic data. Set `QA_URL` to the local build preview origin to test that instead. Chrome is the default. To use Playwright Chromium, install it with `npx playwright install chromium` and set `BROWSER_CHANNEL=chromium`. The browser suite saves full pages in `qa/screens/`, a sample certificate in `qa/award.png` and the last run’s issues in `qa/issues.json`. The isolated suite copies project inputs under `.runtime/fixture` and uses port 4367. The tests cover keyboard navigation, FAQ fragments and filtering, contact validation, retry behaviour, responsive layouts and automated accessibility checks. Neither suite needs a real enquiry destination.
+
+## Contact preview
+
+Open /faqs to search answers or /contact to check a message using sample details. The preview button validates entries locally. It never sends them or shows a delivery receipt. Quotes can be enabled independently while contact stays in preview. See [Contact messages](CONTENT-GUIDE.md#contact-messages) for the separate activation switch and payload.
 
 ## Deployment
 

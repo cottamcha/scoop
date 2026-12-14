@@ -1,0 +1,307 @@
+---
+import { contact as c, types, limits } from '../content/contact';
+import { contactConnected as live } from '../integrations/enquiries';
+import Art from './Art.astro';
+import Arrow from './Arrow.astro';
+---
+
+<div class="letter">
+  <div class="postage">
+    <span class="label">To the Scoop team</span>
+    <svg
+      viewBox="0 0 120 48"
+      width="120"
+      aria-hidden="true"
+      stroke="currentColor"
+      stroke-width="2"
+      fill="none"
+      ><path d="M3 15q12 -7 28 0t28 0t28 0M3 24q12 -7 28 0t28 0t28 0M3 33q12 -7 28 0t28 0t28 0"
+      ></path><circle cx="95" cy="24" r="22"></circle><circle cx="95" cy="24" r="17"></circle></svg
+    ><span class="stamp lime"><Art name="paw" /></span>
+  </div>
+  <form
+    id="message-slip"
+    method="post"
+    novalidate
+    aria-labelledby="write"
+    autocomplete={live ? 'on' : 'off'}
+  >
+    <h2 id="write">What’s on your mind?</h2>
+    {!live && <p class="preview">{c.preview}</p>}
+    <noscript>Enable JavaScript to use this form.</noscript>
+    <fieldset disabled>
+      <span id="booking"></span><span id="change"></span>
+      <label for="kind">What’s it about?</label>
+      <select id="kind" name="type" required aria-describedby="type-error tip"
+        >{types.map((t) => <option value={t.id}>{t.label}</option>)}</select
+      >
+      <span id="type-error" class="error"></span>
+      <div id="tip">
+        {
+          types.map((t, i) => (
+            <p data-tip={t.id} hidden={i !== 0}>
+              {t.hint}
+              {t.link && (
+                <>
+                  {' '}
+                  <a href={t.link[1]}>{t.link[0]}</a>.
+                </>
+              )}
+            </p>
+          ))
+        }
+      </div>
+      <div class="pair">
+        <div>
+          <label for="sender">Your name</label>
+          <input
+            id="sender"
+            name="customer"
+            required
+            maxlength={limits.customer}
+            autocomplete={live ? 'name' : 'off'}
+            aria-describedby="customer-error"
+          />
+          <span id="customer-error" class="error"></span>
+        </div>
+        <div>
+          <label for="email">Email address</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            maxlength={limits.email}
+            autocomplete={live ? 'email' : 'off'}
+            aria-describedby="email-error"
+          />
+          <span id="email-error" class="error"></span>
+        </div>
+      </div>
+      {
+        (['postcode', 'reference'] as const).map((key) => (
+          <div data-extra={key} hidden>
+            <label for={key}>
+              {key === 'postcode' ? 'Postcode' : 'Booking reference'} <small>(optional)</small>
+            </label>
+            <input
+              disabled
+              id={key}
+              name={key}
+              maxlength={limits[key]}
+              autocomplete={live && key === 'postcode' ? 'postal-code' : 'off'}
+              aria-describedby={key + '-error'}
+            />
+            <span id={key + '-error'} class="error" />
+          </div>
+        ))
+      }
+      <label for="message">Your message</label>
+      <textarea
+        id="message"
+        name="message"
+        rows="4"
+        required
+        maxlength={limits.message}
+        autocomplete="off"
+        aria-describedby="message-error privacy-note remaining"></textarea>
+      <span id="message-error" class="error"></span>
+      <div class="fine">
+        <small id="privacy-note">{c.privacy} <a class="text-link" href="/privacy">Privacy</a></small
+        ><small id="remaining">0 / {limits.message}</small>
+      </div>
+      <input type="text" name="website" hidden tabindex="-1" autocomplete="off" aria-hidden="true" />
+    </fieldset>
+    <div class="notice" hidden><Art name="guilty" /><span role="alert"></span></div>
+    <button class="btn blue" type="submit" disabled
+      >{live ? c.submit : c.test}<Arrow angle={-40} /></button
+    >
+    <div id="sending" role="status" aria-atomic="true"></div>
+  </form>
+  <section id="delivered" hidden tabindex="-1" class="centre" aria-labelledby="thanks">
+    <Art name="post" class="cut" /><h2 id="thanks">{c.success}</h2><p>{c.receipt}</p>
+    <a class="line" href="/">Back home <Arrow /></a>
+  </section>
+</div>
+<script>
+  import '../scripts/contact';
+</script>
+<style>
+  .letter {
+    position: relative;
+    background: var(--cream);
+    border: 3px solid;
+    box-shadow: 7px 8px var(--ink);
+    padding: clamp(22px, 3vw, 50px);
+    font-size: clamp(16px, 1.25vw, 20px);
+    min-width: 0;
+  }
+  .letter:before {
+    content: '';
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 11px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='11'%3E%3Cpath fill='%232945ff' d='M0 11l11-11h18L18 11Z'/%3E%3Cpath fill='%23ff7940' d='M36 11L47 0h18L54 11Z'/%3E%3C/svg%3E");
+  }
+  .postage {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 0.7em;
+  }
+  .postage .label {
+    margin: 0 auto 0 0;
+    letter-spacing: 0.03em;
+  }
+  .postage > svg {
+    width: 18%;
+    position: relative;
+    z-index: 1;
+    margin-right: -5%;
+    transform: rotate(-10deg);
+  }
+  .stamp {
+    border: 2px dashed;
+    transform: rotate(9deg);
+    padding: 0.2em;
+    width: 11%;
+  }
+  h2 {
+    font-size: clamp(36px, 3.46vw, 55px);
+    letter-spacing: -0.048em;
+    line-height: 1.02;
+    text-wrap: pretty;
+  }
+  .preview {
+    background: var(--yellow);
+    padding: 0.5em 0.75em;
+    font-size: 0.9em;
+    font-weight: 700;
+    margin: 1.1em 0 0;
+    max-width: none;
+    border-left: 4px solid;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 1em;
+  }
+  label {
+    margin-top: 1em;
+  }
+  #tip {
+    font-size: 0.9em;
+  }
+  #tip p {
+    max-width: none;
+    margin: 0.6em 0 0;
+  }
+  textarea {
+    resize: vertical;
+  }
+  #booking,
+  #change {
+    scroll-margin-top: 14rem;
+  }
+  #kind {
+    font-weight: 700;
+  }
+  #message-slip :is(input, textarea, select) {
+    transition: box-shadow var(--press);
+    font-size: max(16px, 1em);
+  }
+  #message-slip :is(input, textarea, select):focus {
+    box-shadow: 3px 4px var(--blue);
+    outline: 2px solid var(--blue);
+    outline-offset: 0;
+  }
+  #message-slip [aria-invalid='true'] {
+    background: #ffe8ec;
+    border-color: var(--error);
+  }
+  .error {
+    display: block;
+    color: var(--error);
+    font-size: 0.9em;
+    font-weight: 700;
+  }
+  .error:not(:empty) {
+    margin-top: 0.35em;
+  }
+  .fine {
+    display: flex;
+    gap: 1em;
+    align-items: start;
+    justify-content: space-between;
+    margin-top: 0.55em;
+  }
+  #remaining {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  button {
+    margin-top: 1.4em;
+  }
+  button:disabled {
+    opacity: 1;
+  }
+  #sending:not(:empty) {
+    margin-top: 1em;
+    font-weight: 750;
+  }
+  fieldset[aria-busy='true'] ~ button :global(.arrow) {
+    animation: send 0.75s ease alternate infinite;
+  }
+  @keyframes send {
+    to {
+      translate: 4px -4px;
+    }
+  }
+  .notice {
+    margin-top: 1em;
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    color: var(--error);
+    font-weight: 700;
+  }
+  .notice :global(.art) {
+    width: 15%;
+    flex: none;
+  }
+  #delivered {
+    padding: 2.5em 0;
+  }
+  #delivered :global(.art) {
+    width: 45%;
+    margin: 0 auto 2em;
+  }
+  @media (max-width: 550px) {
+    .letter {
+      padding: 22px 16px 26px;
+      box-shadow: 4px 5px var(--ink);
+    }
+    .postage .label {
+      font-size: 12px;
+    }
+    .stamp {
+      width: 14%;
+    }
+    h2 {
+      font-size: clamp(31px, 8vw, 40px);
+    }
+    .pair {
+      display: block;
+    }
+    .fine {
+      gap: 0.45em;
+    }
+    button {
+      width: 100%;
+      padding-inline: 0.35em;
+    }
+  }
+</style>

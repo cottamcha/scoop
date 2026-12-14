@@ -6,8 +6,8 @@ Start the development server as described in [README.md](README.md). Use a UTF-8
 
 | File | Controls |
 | --- | --- |
-| `src/config/business.ts` | Name including final dot, summary, telephone, email, WhatsApp, opening hours, social links and approved reviews |
-| `src/config/features.ts` | Pricing page, online enquiry switch, WhatsApp, reviews, calculator, postcode checks and future blog articles |
+| `src/config/business.ts` | Name including final dot, summary, optional areaSummary, telephone, email, WhatsApp, opening hours, social links and approved reviews |
+| `src/config/features.ts` | Pricing page, enquiry and contact switches, WhatsApp, reviews, calculator, postcode checks and future blog articles |
 | `src/config/pages.ts` | Page titles, descriptions and navigation order |
 | `src/content/enquiry.ts` | Area, pricing, preview and quote reassurance text |
 | `src/content/home.ts` | Two headline lines, introduction, ticker, editorial introduction, benefits, pricing prompt, section headings and closing CTA |
@@ -17,7 +17,10 @@ Start the development server as described in [README.md](README.md). Use a UTF-8
 | `src/config/pricing.ts` | Mode, illustrative and actual rates, assessment limits and draft scope rules |
 | `src/config/calculator.ts` | Quiz options, example weights, garden share, time units, award titles, artwork and annual thresholds |
 | `src/content/about.ts` | Story, purpose, founder paragraph, local values and mascot introduction |
-| `src/content/faqs.ts` | Each row holds a topic, question and answer. Search and categories update automatically |
+| `src/content/faqs.ts` | Stable fragment IDs, topics, answers, keywords, shortcuts, links and homepage highlights |
+| `src/utils/faq.ts` | Synonym groups and search token matching |
+| `src/content/contact.ts` | Enquiry types, optional fields, guidance, input limits, messages and reassurance |
+| `src/content/closing.ts` | Closing strips by route, including headline, supporting line, artwork and destination |
 | `src/content/legal.ts` | Privacy and terms titles, paragraphs and draft flags |
 | `src/config/assets.ts` | Imports and alternative text for dog, garden and founder photography |
 | `src/styles/tokens.css` | Brand colours, type families, borders, spacing, shadows, press timing |
@@ -29,9 +32,15 @@ Keep the two hero lines short. Recheck the smallest screen and footer if changin
 
 ## Contact, reviews and photography
 
-Blank contact fields are hidden. Use a readable UK phone number. Enter WhatsApp in international digits including 44 and enable `whatsapp`. For social links add objects with `label` and `url`. For approved reviews add `author` and `quote` pairs and enable `reviews`. Only use quotes with permission.
+Blank contact fields are hidden. The contact page and footer use the same list of channels. The optional areaSummary links to the areas page. Use only confirmed local information. Use a readable UK phone number. Enter WhatsApp in international digits including 44 and enable `whatsapp`. For social links add objects with `label` and an HTTPS `url`. For approved reviews add `author` and `quote` pairs and enable `reviews`. Only use quotes with permission.
 
 The two PNG originals in `src/assets/` are AI-generated brand images. They do not depict customers, founders or actual visits. The retriever needs a transparent background and a square crop with the chest meeting the lower edge. The garden image works best in landscape. Astro generates responsive AVIF files. To add a founder image, import a local file in assets.ts and change `founders` from null to an object containing `src` and descriptive `alt`. Add the founder text separately. Replace `public/share.jpg` with a 1200 by 630 branded preview when updating the hero. The favicon is `public/icon.svg`. Fontsource packages include their licences and serve fonts locally.
+
+## Help centre
+
+Maintain each answer once in src/content/faqs.ts. Keep the ID stable for links such as /faqs#where-poo-goes. Use the topic keys in that file. Empty topics are omitted. Edit highlights for the homepage and shortcuts for the quick links. The optional show condition controls visibility when services change. Keep shared collection and access wording in src/config/services.ts. Review draft rules in src/config/pricing.ts before changing prices or promising extra work.
+
+Search runs in the browser and does not record queries. Synonyms share a search term. A result must match each significant word across the question, answer, topic or keywords. Escape clears the search. Enter focuses the first match or the empty-state reset. Use Reset filters to clear the topic too.
 
 ## Services and pricing
 
@@ -65,6 +74,15 @@ Implement a same-origin POST handler such as `/api/enquiries` on your chosen hos
 4. Document data handling, access and retention. Never log contact details in analytics. The browser saves only dogs, garden size, bin choice and frequency as a tab draft. Passing a postcode from the checker uses a separate session value consumed on opening the quote page.
 
 A 15-second request timeout allows retry with the same key until answers change. Any provider-specific API belongs behind the handler. A static build alone cannot receive enquiries.
+
+## Contact messages
+
+The static Astro build uses the same POST adapter for messages, quotes and interest. It does not include a receiving server. On Vercel, supply the same-origin handler separately, for example as a function on the site at /api/enquiries. Keep provider credentials and delivery logic there. A public build variable must never contain a secret.
+
+1. Implement kind=contact alongside quote and interest. Validate the type against src/content/contact.ts. The answers contain customer (80 characters), email (254), type, message (1,500) and the empty website honeypot. Regular and one-off questions can include postcode (10, normalised when present). Booking and change requests can include reference (60). The visible optional field can be blank. Hidden conditional fields are omitted. Do not interpret a message as a booking, cancellation or service change.
+2. Use the same receipt, validation, idempotency and retry contract described above. Confirm a durable receipt before responding. A failed delivery keeps the entries in memory on the current page. No contact draft or analytics payload is stored. A retry of unchanged answers uses the same key.
+3. After approval and isolated testing, configure PUBLIC_ENQUIRY_PATH with the same-origin path and set PUBLIC_ENQUIRIES=true and PUBLIC_CONTACT_MESSAGES=true in the intended build environment. Rebuild. The first switch also controls quote and interest intake. Leave the second false to accept those while keeping messages in preview. Missing switches or an invalid path keep contact in preview. To switch off intake, also disable acceptance at the handler.
+4. Check /contact#booking and /contact#change. Verify receipt, delivery to the right person and error recovery with authorised sample details. Contact channels and opening hours can be configured independently.
 
 ## Calculator, analytics and future pages
 

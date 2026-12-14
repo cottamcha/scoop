@@ -16,7 +16,7 @@ import { features } from '../config/features';
     </div>
   </section>
   <section class="wrap pad split">
-    <Art name="confused" play class="cut" /><div>
+    <Art name="detective" play class="cut" /><div>
       <h2>Local rounds</h2>
       {
         locations.length ? (
@@ -38,7 +38,14 @@ import { features } from '../config/features';
             </details>
           ))
         ) : (
-          <p>{enquiry.unlisted}</p>
+          <>
+            <>
+              <p>{enquiry.unlisted}</p>
+              <a class="line" href="/faqs#area">
+                How coverage works
+              </a>
+            </>
+          </>
         )
       }
     </div>
@@ -52,7 +59,7 @@ import { features } from '../config/features';
     margin-bottom: 0.5em;
   }
   .wrap :global(.art) {
-    width: 55%;
+    width: 44%;
     margin: auto;
     transform: rotate(-8deg);
   }

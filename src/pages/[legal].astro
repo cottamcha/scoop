@@ -12,8 +12,10 @@ const { content } = Astro.props;
 
 <Base
   ><article class="wrap pad">
-    {content.draft && <span class="label">Draft / awaiting review</span>}<h1>{content.title}</h1>{
+    {content.draft && <span class="marker">Draft / awaiting review</span>}<h1>{content.title}</h1>{
       content.body.map((p) => <p>{p}</p>)
     }
-  </article></Base
+  <a class="line" href="/contact">Contact Scoop</a></article></Base
 >
+
+<style>h1{font-size:clamp(48px,6.4vw,105px);margin-block:.3em .5em}p{max-width:65ch}</style>

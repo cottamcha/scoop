@@ -6,7 +6,6 @@ import Count from '../components/Count.astro';
 import Options from '../components/Options.astro';
 import { assumptions as a, quiz, sizes, periods, awards } from '../config/calculator';
 import { business } from '../config/business';
-import { frequencies } from '../config/services';
 const options = (list: readonly (readonly [number, string])[]) =>
   list.map(([v, name]) => ({ id: String(v), name }));
 ---
@@ -131,7 +130,8 @@ const options = (list: readonly (readonly [number, string])[]) =>
         <div class="actions">
           <button type="button" id="prev" hidden class="line">Back</button><button
             class="btn blue"
-            type="submit"><span id="advance">Next</span><Arrow /></button>
+            type="submit"><span id="advance">Next</span><Arrow /></button
+          >
         </div>
       </form>
     </div>
@@ -140,8 +140,8 @@ const options = (list: readonly (readonly [number, string])[]) =>
     <section class="lime band">
       <div class="wrap pad">
         <div class="report-top">
-          <span class="marker">Garden report</span><button class="line" id="revise"
-            >Edit answers</button>
+          <span class="marker">Garden report</span><button class="line" id="revise">Edit answers</button
+          >
         </div>
         <h2 id="busy" tabindex="-1"></h2>
         <div class="split">
@@ -225,15 +225,6 @@ const options = (list: readonly (readonly [number, string])[]) =>
         }.
       </p>
     </details>
-  </section>
-  <section class="blue closing">
-    <div class="wrap">
-      <h2>Fancy retiring from poo patrol?</h2><a
-        class="btn"
-        data-services={frequencies.map((f) => f.id).join(',')}
-        href="/get-a-quote?dogs=1"
-        id="carry">Get my free quote <Arrow /></a>
-    </div>
   </section>
 </Base>
 <script>

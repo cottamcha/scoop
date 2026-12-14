@@ -1,17 +1,144 @@
 ---
-import { faqs } from '../content/faqs';
-const { limit = faqs.length } = Astro.props;
+import { highlights, type Question } from '../content/faqs';
+import Arrow from './Arrow.astro';
+interface Props {
+  items?: Question[];
+  limit?: number;
+}
+const { limit, items = highlights.slice(0, limit) } = Astro.props;
 ---
 
 <div class="questions">
   {
-    faqs.slice(0, limit).map(([topic, q, a]) => (
-      <details data-topic={topic}>
-        <>
-          <summary>{q}</summary>
+    items.map(({ id, topic, q, a, keywords, link }) => (
+      <details id={id} data-topic={topic} data-words={keywords}>
+        <summary>
+          {q}
+          <span aria-hidden="true" />
+        </summary>
+        <div class="answer">
           <p>{a}</p>
-        </>
+          <div class="actions">
+            {link && (
+              <a class="line" href={link[1]}>
+                {link[0]} <Arrow angle={-40} />
+              </a>
+            )}
+            <a class="permalink" href={'/faqs#' + id} aria-label={'Link to this answer: ' + q}>
+              Link to answer
+            </a>
+          </div>
+        </div>
       </details>
     ))
   }
 </div>
+<style>
+  .questions {
+    border-bottom: var(--border);
+  }
+  details {
+    scroll-margin-top: 1.5rem;
+    transition: background var(--press);
+  }
+  details:last-of-type {
+    border-bottom: none;
+  }
+  details[open] {
+    background: var(--white);
+  }
+  summary {
+    font: 800 clamp(20px, 1.8vw, 31px)/1.16 var(--display);
+    padding: 1em 0.75em;
+    letter-spacing: -0.026em;
+  }
+  summary:after {
+    display: none;
+  }
+  summary:hover {
+    color: var(--print-blue);
+  }
+  summary span {
+    display: grid;
+    place-items: center;
+    width: 1.25em;
+    height: 1.25em;
+    flex: none;
+    transition: transform 0.23s;
+  }
+  summary span:before,
+  summary span:after {
+    content: '';
+    grid-area: 1/1;
+    width: 78%;
+    height: 3px;
+    background: currentColor;
+    border-radius: 5px;
+  }
+  summary span:after {
+    transform: rotate(90deg);
+    transition: transform 0.22s;
+  }
+  details[open] span:after {
+    transform: rotate(0deg);
+  }
+  details[open] summary {
+    background: var(--lime);
+  }
+  details[open] span {
+    transform: rotate(180deg);
+  }
+  .answer {
+    padding: 1.1em 1em 0.8em;
+  }
+  p {
+    max-width: 64ch;
+    margin: 0;
+  }
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 0 1.4em;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 0.5em;
+    font-size: max(0.88em, 16px);
+  }
+  .permalink {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    font-size: 0.9em;
+    text-decoration: underline;
+    text-underline-offset: 0.24em;
+  }
+  .permalink:hover {
+    color: var(--print-blue);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (interpolate-size: allow-keywords) {
+      details {
+        interpolate-size: allow-keywords;
+      }
+      details::details-content {
+        height: 0;
+        overflow: clip;
+        transition:
+          height 0.19s ease,
+          content-visibility 0.19s allow-discrete;
+      }
+      details[open]::details-content {
+        height: auto;
+      }
+    }
+  }
+  @media (max-width: 600px) {
+    summary {
+      padding: 0.95em 0.4em;
+      gap: 0.5em;
+    }
+    .answer {
+      padding: 1em 0.65em 0.5em;
+    }
+  }
+</style>

@@ -2,93 +2,213 @@
 import Base from '../layouts/Base.astro';
 import Art from '../components/Art.astro';
 import Arrow from '../components/Arrow.astro';
-import { business as b } from '../config/business';
-import { features } from '../config/features';
-const links = [
-  ['Email', b.email, 'mailto:' + b.email],
-  ['Telephone', b.telephone, 'tel:' + b.telephone.replace(/\s/g, '')],
-  ['WhatsApp', features.whatsapp ? b.whatsapp : '', 'https://wa.me/' + b.whatsapp.replace(/\D/g, '')],
-].filter((l) => l[1]);
+import ContactForm from '../components/ContactForm.astro';
+import { business, channels } from '../config/business';
+import { contact, reassurance } from '../content/contact';
 ---
 
 <Base>
   <section class="pink">
-    <div class="wrap pad split">
-      <div><span class="label">Contact</span><h1>Give us a shout.</h1></div><Art
-        name="happy"
-        play
-        class="cut"
-      />
+    <div class="wrap studio">
+      <div class="hello">
+        <span class="marker">Contact scoop.</span>
+        <h1>Give us <br />a shout<span>.</span></h1>
+        <p class="lead">{contact.intro}</p>
+        <Art name="listening" class="cut" play />
+        <div class="help">
+          <a class="line" href="/faqs">Find an answer <Arrow /></a>
+          <a class="line" href="/get-a-quote">Start a quote <Arrow /></a>
+        </div>
+      </div>
+      <ContactForm />
     </div>
   </section>
-  <section class="wrap pad split align">
-    <div>
-      {
-        links.length === 0 ? (
-          <>
-            <>
-              <h2>Getting ready</h2>
-              <p>
-                Direct contact details aren’t available yet. You can still read our answers to common
-                questions.
-              </p>
-              <a class="line" href="/faqs">
-                Browse FAQs <Arrow />
-              </a>
-            </>
-          </>
-        ) : (
-          links.map(([label, value, url]) => (
-            <a class="channel" data-contact href={url}>
-              <span class="label">{label}</span>
-              {value} <Arrow angle={-40} />
+  {
+    (channels.length > 0 || business.hours.trim()) && (
+      <section class="yellow direct">
+        <div class="wrap">
+          <h2>Get in touch</h2>
+          {channels.map((c) => (
+            <a href={c.href} data-contact>
+              <small>{c.label}</small> {c.value} <Arrow angle={-40} />
             </a>
-          ))
-        )
-      }
-      {b.hours && <p>{b.hours}</p>}
-    </div>
-    <div>
-      <h2>After a price?</h2><p>Tell us a little about your garden and the dogs who use it.</p><a
-        class="btn blue"
-        href="/get-a-quote">Get a quote <Arrow /></a
-      >
-    </div>
+          ))}
+          {business.hours.trim() && <p>{business.hours}</p>}
+        </div>
+      </section>
+    )
+  }
+  <section class="wrap pad expectations">
+    <h2>What to expect.</h2>
+    {
+      reassurance.map((item) => (
+        <div>
+          <>
+            <Art name={item.art} />
+            <h3>{item.title}</h3>
+            <p>{item.copy}</p>
+          </>
+        </div>
+      ))
+    }
   </section>
 </Base>
 <style>
-  .pink :global(.art) {
-    width: 50%;
-    margin: auto;
-    transform: rotate(12deg);
+  .studio {
+    display: grid;
+    grid-template-columns: minmax(0, 40fr) minmax(0, 54fr);
+    gap: 6%;
+    padding-block: clamp(48px, 5.2vw, 86px);
+    align-items: start;
   }
-  .channel {
-    display: block;
-    padding: 1.2em 0;
-    border-block-start: var(--border);
-    font-weight: bold;
+  .hello {
+    position: relative;
+  }
+  h1 {
+    font-size: min(9.5vw, 150px);
+    letter-spacing: -0.068em;
+    line-height: 0.9;
+    margin: 0.22em 0;
+  }
+  h1 span {
+    color: var(--print-blue);
+  }
+  .hello p {
+    max-width: 32ch;
+  }
+  .hello :global(.art) {
+    width: 56%;
+    margin: 1.9em auto 1.75em 9%;
+    transform: rotate(-9deg);
+  }
+  .help {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 1.5em;
+    align-items: center;
+  }
+  .direct {
+    border-top: var(--border);
+  }
+  .direct .wrap {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1em 2em;
+    padding-block: 2em;
+  }
+  .direct h2 {
+    font-size: 2em;
+  }
+  .direct a {
     overflow-wrap: anywhere;
+    font-weight: 800;
+    padding: 0.4em 0;
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
-  .channel :global(.arrow) {
+  .direct small {
+    display: block;
+  }
+  .direct :global(.arrow) {
     display: inline-block;
+    width: 1em;
   }
-  @media (max-width: 760px) {
-    .pink :global(.art) {
-      width: 110px;
-      margin-left: 0;
-    }
+  .pink {
+    border-bottom: var(--border);
   }
-
-  @media (max-width: 760px) {
-    .pink .wrap {
-      grid-template-columns: 1fr 25%;
-      gap: 10px;
-    }
-    .pink :global(.art) {
-      width: 100%;
+  .expectations {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2em 5%;
+    padding-block: clamp(50px, 5vw, 84px);
+  }
+  .expectations h2 {
+    grid-column: 1/-1;
+  }
+  .expectations :global(.art) {
+    width: clamp(80px, 7.6vw, 122px);
+    transform: rotate(-10deg);
+    margin-bottom: 0.9em;
+  }
+  .expectations h3 {
+    font-size: clamp(28px, 2.55vw, 40px);
+  }
+  .expectations p {
+    margin-bottom: 0;
+  }
+  @media (max-width: 980px) {
+    .studio {
+      grid-template-columns: 36fr minmax(0, 58fr);
     }
     h1 {
-      font-size: 12vw;
+      font-size: 8.6vw;
+    }
+    .hello :global(.art) {
+      width: 76%;
+    }
+  }
+  @media (max-width: 800px) {
+    .studio {
+      display: block;
+      max-width: 620px;
+      padding-top: 2em;
+    }
+    .hello :global(.art) {
+      position: absolute;
+      width: 32%;
+      top: 0;
+      right: 1%;
+      transform: rotate(8deg);
+      margin: 0;
+    }
+    h1 {
+      font-size: min(15vw, 100px);
+    }
+    .hello p {
+      max-width: none;
+      font-size: 18px;
+      margin: 1em 0 0.4em;
+    }
+    .help {
+      margin: 0 0 1.5em;
+      font-size: 16px;
+    }
+    .expectations {
+      display: block;
+    }
+    .expectations > div {
+      display: grid;
+      grid-template-columns: 18% 1fr;
+      gap: 0.5em 5%;
+      border-top: var(--border);
+      margin-top: 1.5em;
+      padding-top: 1.5em;
+    }
+    .expectations :global(.art) {
+      grid-row: 1/3;
+      width: 100%;
+    }
+    .expectations p {
+      margin: 0;
+    }
+  }
+  @media (max-width: 480px) {
+    .hello :global(.art) {
+      top: 10%;
+    }
+    .help {
+      font-size: 15px;
+      gap: 0 0.85em;
+    }
+    .help .line {
+      gap: 0.3em;
+    }
+  }
+  @media (max-width: 370px) {
+    .help :global(.arrow) {
+      display: none;
     }
   }
 </style>

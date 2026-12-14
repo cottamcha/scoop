@@ -90,6 +90,136 @@ async function layouts() {
   }
   console.log(links.size, 'internal links', paths.length * widths.length, 'layouts');
 }
+async function audit(p, label) {
+  const { violations } = await new AxeBuilder({ page: p })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  for (const v of violations)
+    issues.push([label, v.id, v.nodes.slice(0, 2).map((n) => [n.target, n.failureSummary])]);
+}
+async function help() {
+  const p = await page();
+  await p.setViewportSize({ width: 320, height: 820 });
+  await p.goto(host + '/faqs');
+  const search = (q) => p.fill('#find', q);
+  for (const q of ['BIN', 'Rubbish', 'waste', 'where does my poo go']) {
+    await search(q);
+    assert.ok(await p.isVisible('#where-poo-goes'), q);
+  }
+  for (const q of ['Cancel', 'membership', 'subscription']) {
+    await search(q);
+    assert.ok(await p.isVisible('#cancel'), q);
+  }
+  await search('fake turf');
+  assert.ok(await p.isVisible('#grass'));
+  assert.match(await p.innerText('#matches'), /^1 answer$/);
+  await p.keyboard.press('Escape');
+  assert.equal(await p.inputValue('#find'), '');
+  await p.click('[data-filter=waste]');
+  assert.equal(await p.getAttribute('[data-filter=waste]', 'aria-pressed'), 'true');
+  assert.equal(await p.locator('details:visible:not([data-topic=waste])').count(), 0);
+  await search('cancellation');
+  await p.waitForSelector('#empty');
+  await dimensions(p, 'empty');
+  await audit(p, 'empty');
+  await p.click('#clear-search');
+  assert.ok(await p.isHidden('#empty'));
+  await p.click('#reset');
+  assert.ok(await p.isVisible('#cancel'));
+  await p.focus('#at-home summary');
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('#at-home[open] .answer');
+  await p.keyboard.press('Space');
+  await p.waitForSelector('#at-home:not([open])');
+  await p.click('a[href="#where-poo-goes"]');
+  await p.waitForSelector('#where-poo-goes[open]');
+  await p.goto(host + '/faqs#cancel');
+  await p.waitForSelector('#cancel[open]');
+  await p.reload();
+  await p.waitForSelector('#cancel[open]');
+  await audit(p, 'open answer');
+  await p.click('#cancel .line');
+  await p.waitForURL('**/contact*');
+  await p.waitForSelector('#reference');
+  assert.equal(await p.inputValue('#kind'), 'change');
+  console.log('FAQ directory, search, reset, keyboard and deep links passed');
+}
+async function message(connected = false) {
+  const p = await page();
+  await p.setViewportSize({ width: 320, height: 820 });
+  const calls = [];
+  await p.route('**/api/test', async (route) => {
+    calls.push(route.request());
+    await new Promise((resolve) => setTimeout(resolve, 180));
+    await route.fulfill({
+      status: calls.length === 1 ? 503 : 200,
+      json: calls.length === 2 ? { accepted: true, id: ' ' } : { accepted: true, id: 'sample' },
+    });
+  });
+  await p.goto(host + '/contact');
+  if (connected) {
+    assert.equal(await p.locator('main [data-contact]').count(), 3);
+    assert.ok(await p.isVisible('a[href="mailto:demo@example.com"]'));
+    assert.match(await p.innerText('.direct'), /Test hours/);
+  } else assert.equal(await p.locator('[data-contact]').count(), 0);
+  const send = () => p.click('#message-slip button');
+  await send();
+  assert.equal(await p.locator('#message-slip [aria-invalid=true]').count(), 3);
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'sender');
+  await p.fill('#sender', 'Sample Person');
+  await p.fill('#email', 'invalid');
+  await p.selectOption('#kind', 'once');
+  await p.fill('#postcode', 'invalid');
+  await p.fill('#message', 'Sample booking enquiry');
+  await send();
+  assert.equal(await p.locator('#message-slip [aria-invalid=true]').count(), 2);
+  await dimensions(p, 'invalid message');
+  await audit(p, 'invalid message');
+  await p.fill('#email', 'sample@example.com');
+  await p.fill('#postcode', 'm1 1aa');
+  await p.selectOption('#kind', 'booking');
+  assert.ok(await p.isHidden('#postcode'));
+  await p.fill('#reference', 'DEMO-123');
+  assert.equal(calls.length, 0);
+  await send();
+  if (!connected) {
+    assert.match(await p.innerText('#sending'), /Nothing has been sent/);
+    assert.ok(await p.isHidden('#delivered'));
+    assert.equal(calls.length, 0);
+  } else {
+    await p.evaluate(() => document.querySelector('#message-slip').requestSubmit());
+    for (let i = 0; i < 2; i++) {
+      await p.waitForSelector('.notice:visible');
+      assert.equal(calls.length, i + 1);
+      assert.equal(await p.inputValue('#message'), 'Sample booking enquiry');
+      assert.ok(await p.isHidden('#delivered'));
+      await send();
+    }
+    await p.waitForSelector('#delivered');
+    assert.equal(calls.length, 3);
+    assert.equal(new Set(calls.map((c) => c.headers()['idempotency-key'])).size, 1);
+    assert.deepEqual(calls[2].postDataJSON(), {
+      kind: 'contact',
+      answers: {
+        type: 'booking',
+        customer: 'Sample Person',
+        email: 'sample@example.com',
+        reference: 'DEMO-123',
+        message: 'Sample booking enquiry',
+        website: '',
+      },
+    });
+    await audit(p, 'contact receipt');
+    await dimensions(p, 'contact receipt');
+  }
+  assert.doesNotMatch(
+    await p.evaluate(
+      () => location.href + JSON.stringify(sessionStorage) + JSON.stringify(localStorage),
+    ),
+    /Sample|DEMO-123|example.com/,
+  );
+  console.log('Contact passed', connected ? 'test receipts' : 'preview');
+}
 async function interactions() {
   const p = await page();
   await p.goto(host + '/');
@@ -271,7 +401,7 @@ async function quote(connected = false) {
 }
 try {
   if (process.env.TEST_RECEIPTS) {
-    await quote(true);
+    await Promise.all([quote(true), message(true)]);
     const p = await page();
     await p.goto(host + '/pricing');
     await p.fill('#dogs', '2');
@@ -302,7 +432,7 @@ try {
     });
     console.log('Demo pricing, configured coverage and interest passed');
   } else {
-    await Promise.all([layouts(), interactions(), quote()]);
+    await Promise.all([layouts(), interactions(), quote(), help(), message()]);
   }
 } finally {
   await browser.close();

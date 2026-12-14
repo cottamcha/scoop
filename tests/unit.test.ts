@@ -1,3 +1,4 @@
+import { terms, matches } from '../src/utils/faq';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { postcode } from '../src/utils/postcode';
@@ -96,4 +97,14 @@ test('initial and revised scope cannot be priced as routine visits', () => {
   assert.equal(assess({ ...v, service: 'once' }, demo).oneOff, 3550);
   assert.equal(assess(v, { ...demo, demo: { ...demo.demo, minimum: 2000 } }).maintenance, 2000);
   assert.equal(assess(v, { ...demo, mode: 'live', live: demo.demo }).maintenance, null);
+});
+
+test('help search normalises phrases and checks every significant term', () => {
+  const check = (entry: string, query: string) => matches(terms(entry), terms(query));
+  assert.ok(check('Waste & bins', 'rubbish'));
+  assert.ok(check('Cancel my subscription', 'cancelling membership'));
+  assert.ok(check('Can I book a one-off clean?', 'single clean'));
+  assert.ok(check('Rain or snow', 'RAIN'));
+  assert.ok(!check('Garden visits', 'garden gate'));
+  assert.ok(check('Garden visits', '   '));
 });

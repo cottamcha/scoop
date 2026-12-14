@@ -17,12 +17,23 @@ locations.push(
 `,
 );
 fs.appendFileSync(path.join(folder, 'src/config/pricing.ts'), "\npricing.mode='demo';\n");
+fs.appendFileSync(path.join(folder, 'src/config/business.ts'), "\nbusiness.hours='Test hours';\n");
+const businessFile = path.join(folder, 'src/config/business.ts');
+fs.writeFileSync(
+  businessFile,
+  fs
+    .readFileSync(businessFile, 'utf8')
+    .replace("email: ''", "email: 'demo@example.com'")
+    .replace("telephone: ''", "telephone: '07700 900123'")
+    .replace('social: []', "social: [{label:'Test link',url:'https://example.com/'}]"),
+);
 const build = spawnSync(process.execPath, [path.resolve('node_modules/astro/bin/astro.mjs'), 'build'], {
   cwd: folder,
   stdio: 'inherit',
   env: {
     ...process.env,
     PUBLIC_SITE_URL: 'https://example.com',
+    PUBLIC_CONTACT_MESSAGES: 'true',
     PUBLIC_ENQUIRIES: 'true',
     PUBLIC_ENQUIRY_PATH: '/api/test',
   },

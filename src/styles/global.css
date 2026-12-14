@@ -415,32 +415,12 @@ details[open] summary:after {
 details p {
   margin: 0 0 1.45em;
 }
-.closing {
-  border-top: var(--border);
-}
-.closing .wrap {
-  display: flex;
-  align-items: center;
-  gap: 3%;
-  padding: 3.5rem 0;
-}
-.closing h2 {
-  font-size: clamp(36px, 4.4vw, 75px);
-}
-.closing .art {
-  width: 11%;
-  transform: rotate(-8deg);
-}
-.closing .btn {
-  margin: 0 0 0 auto;
-  flex-shrink: 0;
-}
 footer {
-  padding: 4em 0 calc(1em + env(safe-area-inset-bottom));
+  padding: 2.7em 0 calc(1em + env(safe-area-inset-bottom));
 }
 .footnav {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: minmax(0, 1.8fr) 1fr 1fr;
   gap: 6%;
 }
 .footnav p {
@@ -459,9 +439,10 @@ footer a:not(.logo):hover {
 }
 .big {
   font-size: min(24.5vw, 394px);
-  line-height: 1.1;
+  line-height: 0.93;
   white-space: nowrap;
-  margin-top: 0.14em;
+  margin-top: -0.05em;
+  margin-bottom: 0.08em;
   transform: none;
 }
 .big i {
@@ -473,7 +454,7 @@ footer a:not(.logo):hover {
   gap: 1em;
   align-items: center;
   font-size: 16px;
-  margin-top: 1em;
+  margin-top: max(1em, 2.5vw);
 }
 .legal small {
   margin-right: auto;
@@ -515,8 +496,55 @@ textarea {
   resize: vertical;
 }
 select {
-  appearance: auto;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 12'%3E%3Cpath d='M2 2l7 7 7-7' fill='none' stroke='%23171717' stroke-width='3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 0.9em;
+  background-position: right 0.8em center;
+  padding-right: 2.2em;
 }
+@media (forced-colors: active) {
+  select {
+    appearance: auto;
+    background-image: none;
+  }
+}
+::selection {
+  background: var(--pink);
+  color: var(--ink);
+}
+.footnav .label {
+  color: var(--yellow);
+  margin: 0.55em 0 0.6em;
+}
+.footnav a {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.foot-copy {
+  align-self: start;
+}
+footer a:not(.logo),
+p a {
+  transition:
+    color var(--press),
+    text-decoration-thickness var(--press);
+}
+p a:hover {
+  text-decoration-thickness: 3px;
+}
+#price {
+  scroll-margin-top: 1rem;
+}
+@media (max-width: 500px) {
+  .footnav .label {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .footnav a {
+    font-size: 16px;
+  }
+}
+
 input[type='range'] {
   width: 100%;
 }
@@ -648,29 +676,18 @@ input[type='range'] {
   .garden {
     margin: 20px auto 10px;
   }
-  .closing .wrap {
-    flex-direction: column;
-    text-align: center;
-    gap: 20px;
-  }
-  .closing .art {
-    width: 110px;
-  }
-  .closing .btn {
-    margin: 0;
-  }
   .footnav {
     grid-template-columns: 1fr 1fr;
     gap: 20px;
   }
-  .footnav p {
+  .foot-copy {
     grid-column: 1/-1;
   }
   .big {
-    margin-block: 0.2em;
+    margin-block: 0.08em;
   }
   footer {
-    padding-top: 2.8em;
+    padding-top: 2em;
   }
 }
 @media (max-width: 390px) {
@@ -710,43 +727,6 @@ input[type='range'] {
   }
 }
 
-/* The closing strip sits on the edge of the footer. */
-.closing {
-  overflow: clip;
-}
-.closing .wrap {
-  padding-block: 2.4rem;
-}
-.closing .art {
-  align-self: end;
-  margin-bottom: -4rem;
-  width: 16%;
-  transform: rotate(-13deg);
-}
-@media (max-width: 760px) {
-  .closing .wrap:has(.art) {
-    display: grid;
-    grid-template-columns: 1fr 26%;
-    gap: 20px 0;
-    padding: 2rem 0;
-  }
-  .closing .art {
-    grid-column: 2;
-    grid-row: 1/3;
-    width: 116%;
-    margin: 0 0 -2.5rem -13%;
-  }
-  .closing .btn {
-    justify-self: start;
-  }
-  .closing h2 {
-    text-align: left;
-    letter-spacing: -0.04em;
-  }
-  .closing .wrap:has(.art) h2 {
-    font-size: clamp(33px, 9vw, 52px);
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   [data-play] svg,
   .freq .art,

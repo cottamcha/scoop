@@ -1,7 +1,8 @@
+import { serviceSummary } from './services';
 import { features as f } from './features';
 export const pages = {
   '/': [
-    'Dog waste removal for UK gardens',
+    'Professional dog poo collection for gardens',
     'Get your garden back with residential dog poo collection. Check your postcode and ask for a personalised quote.',
   ],
   '/how-it-works': [
@@ -10,7 +11,7 @@ export const pages = {
   ],
   '/services': [
     'Services',
-    'Explore weekly, fortnightly and one-off dog waste collection for gardens with one dog or a whole pack.',
+    'Explore ' + serviceSummary + ' for your garden and see how we collect and bag the dog poo.',
   ],
   '/pricing': [
     'Pricing',
@@ -18,7 +19,7 @@ export const pages = {
   ],
   '/areas': [
     'Areas',
-    'Check your postcode district for local dog waste removal and find out how to request coverage.',
+    'Check your postcode district for garden visits and find out how to request coverage.',
   ],
   '/about': [
     'About us',
@@ -30,16 +31,19 @@ export const pages = {
   ],
   '/faqs': [
     'FAQs',
-    'Find answers about garden access, dog poo collection, your bin, booking and prices.',
+    'Search the Scoop FAQs for help with visits, garden access, pricing, bins and changes to a booking.',
   ],
-  '/contact': ['Contact', 'Find ways to get in touch with our team about your dog and garden.'],
+  '/contact': [
+    'Contact',
+    'Ask about your garden, get help with a visit or start a personalised quote for a clean.',
+  ],
   '/get-a-quote': [
     'Get a quote',
     'Tell us about your dogs, garden and preferred schedule to request a personal quote.',
   ],
   '/privacy': ['Privacy notice', 'About privacy, calculator data and enquiry details.'],
   '/terms': ['Terms of service', 'Information about our service terms and quote requests.'],
-  '/404': ['Page missing', 'This page has gone walkies. Find your way back home.'],
+  '/404': ['Page missing', 'Someone’s buried this page. Find your way back home.'],
 };
 export type Route = keyof typeof pages;
 export const enabled = (path: string) =>

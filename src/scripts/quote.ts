@@ -77,7 +77,9 @@ function summary() {
       'Access via ' + value('access'),
       'Suitable bin · ' + value('bin'),
       ...['load', 'layout'].map(
-        (k) => (form.elements.namedItem(k) as HTMLSelectElement).selectedOptions[0].text,
+        (k) =>
+          (k === 'load' ? 'Build-up · ' : 'Layout · ') +
+          (form.elements.namedItem(k) as HTMLSelectElement).selectedOptions[0].text,
       ),
       value('condition'),
     ],

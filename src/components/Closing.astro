@@ -1,0 +1,73 @@
+---
+import Art from './Art.astro';
+import Arrow from './Arrow.astro';
+import { frequencies } from '../config/services';
+import type { Closing } from '../content/closing';
+interface Props {
+  item: Closing;
+}
+const { title, art, body, carry, href = '/get-a-quote', action = 'Get a quote' } = Astro.props.item;
+---
+
+<section class="closing blue">
+  <div class="wrap">
+    <Art name={art} play={['ball', 'satisfied', 'puzzled', 'listening', 'patrol'].includes(art)} />
+    <div><h2>{title}</h2>{body && <p>{body}</p>}</div>
+    <a
+      class="btn"
+      href={href}
+      id={carry ? 'carry' : undefined}
+      data-services={carry ? frequencies.map((f) => f.id).join(',') : undefined}
+      >{action} <Arrow angle={-40} /></a
+    >
+  </div>
+</section>
+<style>
+  .closing {
+    border-top: var(--border);
+    overflow: clip;
+  }
+  .wrap {
+    display: grid;
+    grid-template-columns: 14% minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3%;
+    padding-block: clamp(32px, 3.4vw, 54px);
+  }
+  h2 {
+    font-size: clamp(36px, 4.25vw, 70px);
+    letter-spacing: -0.044em;
+  }
+  p {
+    margin: 0.7em 0 0;
+  }
+  .wrap :global(.art) {
+    transform: rotate(-11deg);
+    margin-block: -15%;
+  }
+  @media (max-width: 760px) {
+    .wrap {
+      grid-template-columns: 1fr 23%;
+      gap: 1.25em 3%;
+    }
+    .wrap :global(.art) {
+      grid-column: 2;
+      grid-row: 1;
+      transform: rotate(11deg);
+    }
+    .wrap div {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .btn {
+      grid-column: 1/-1;
+      justify-self: start;
+    }
+    h2 {
+      font-size: clamp(32px, 8.6vw, 52px);
+    }
+    p {
+      font-size: 16px;
+    }
+  }
+</style>
